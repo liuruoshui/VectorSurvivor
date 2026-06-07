@@ -3,7 +3,8 @@ export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; evolved: boolean };
-export type Enemy = Entity & { hp: number; maxHp: number; shootTimer: number; contactDamage: number; score: number; xp: number; boss: boolean; patternTimer: number; pattern: number };
+export type EnemyKind = 'shard' | 'sniper' | 'spreader' | 'boss';
+export type Enemy = Entity & { kind: EnemyKind; hp: number; maxHp: number; shootTimer: number; contactDamage: number; score: number; xp: number; boss: boolean; patternTimer: number; pattern: number };
 export type Gem = Entity & { xp: number };
 export type Particle = Entity & { life: number; maxLife: number; color: string };
 export type Upgrade = { kind: UpgradeKind; title: string; description: string };

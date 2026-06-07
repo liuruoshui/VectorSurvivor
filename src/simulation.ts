@@ -1,5 +1,5 @@
 import { BOSS_TIME, RUN_DURATION } from './constants';
-import type { Bullet, Enemy, GameState } from './types';
+import type { Bullet, Enemy, EnemyKind, GameState } from './types';
 import type { InputState } from './input';
 import { circleHit, clamp } from './math';
 import { getInactive } from './pool';
@@ -134,29 +134,78 @@ function updateSpawning(state: GameState, dt: number): void {
   state.spawnTimer -= dt;
   if (state.spawnTimer > 0) return;
   const ramp = 1 + state.run.time / RUN_DURATION;
-  spawnEnemy(state, false);
+  spawnEnemy(state, pickEnemyKind(state.run.time));
   state.spawnTimer = Math.max(0.35, 1.25 / ramp);
+}
+
+function pickEnemyKind(time: number): EnemyKind {
+  const roll = Math.random();
+  if (time < 30) return 'shard';
+  if (time < 60) return roll < 0.65 ? 'shard' : 'sniper';
+  if (time < BOSS_TIME) return roll < 0.45 ? 'shard' : roll < 0.78 ? 'sniper' : 'spreader';
+  return roll < 0.35 ? 'shard' : roll < 0.65 ? 'sniper' : 'spreader';
 }
 
 function updateEnemies(state: GameState, dt: number): void {
   for (const enemy of state.enemies) {
     if (!enemy.active) continue;
-    if (enemy.boss) updateBoss(state, enemy, dt);
+    if (enemy.kind === 'boss') updateBoss(state, enemy, dt);
     else updateRegularEnemy(state, enemy, dt);
     if (circleHit(enemy.x, enemy.y, enemy.radius, state.player.x, state.player.y, state.player.radius) && state.player.invuln <= 0) damagePlayer(state, enemy.contactDamage);
   }
 }
 
 function updateRegularEnemy(state: GameState, enemy: Enemy, dt: number): void {
-  const angle = Math.atan2(state.player.y - enemy.y, state.player.x - enemy.x);
-  const speed = 70 + state.run.time * 0.5;
-  enemy.x += Math.cos(angle) * speed * dt;
-  enemy.y += Math.sin(angle) * speed * dt;
+  if (enemy.kind === 'shard') updateShardEnemy(state, enemy, dt);
+  if (enemy.kind === 'sniper') updateSniperEnemy(state, enemy, dt);
+  if (enemy.kind === 'spreader') updateSpreaderEnemy(state, enemy, dt);
+}
+
+function updateShardEnemy(state: GameState, enemy: Enemy, dt: number): void {
+  moveTowardPlayer(state, enemy, (150 + state.run.time * 0.35) * dt);
+}
+
+function updateSniperEnemy(state: GameState, enemy: Enemy, dt: number): void {
+  const dx = state.player.x - enemy.x;
+  const dy = state.player.y - enemy.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const desired = 260;
+  const speed = 85 + state.run.time * 0.25;
+  if (dist < desired - 35) {
+    enemy.x -= (dx / dist) * speed * dt;
+    enemy.y -= (dy / dist) * speed * dt;
+  } else if (dist > desired + 55) {
+    enemy.x += (dx / dist) * speed * dt;
+    enemy.y += (dy / dist) * speed * dt;
+  }
+  enemy.x = clamp(enemy.x, enemy.radius, state.width - enemy.radius);
+  enemy.y = clamp(enemy.y, enemy.radius, state.height - enemy.radius);
   enemy.shootTimer -= dt;
   if (enemy.shootTimer <= 0) {
-    fireEnemyBullet(state, enemy.x, enemy.y, 230 + state.run.time * 0.8);
-    enemy.shootTimer = Math.max(1.05, 2.2 - state.run.time / 90);
+    fireEnemyBullet(state, enemy.x, enemy.y, 245 + state.run.time * 0.55);
+    enemy.shootTimer = Math.max(1.15, 2.25 - state.run.time / 100);
   }
+}
+
+function updateSpreaderEnemy(state: GameState, enemy: Enemy, dt: number): void {
+  const angle = Math.atan2(state.player.y - enemy.y, state.player.x - enemy.x);
+  const orbitAngle = angle + Math.PI / 2;
+  enemy.x += Math.cos(orbitAngle) * (70 + state.run.time * 0.15) * dt;
+  enemy.y += Math.sin(orbitAngle) * (70 + state.run.time * 0.15) * dt;
+  moveTowardPlayer(state, enemy, 35 * dt);
+  enemy.x = clamp(enemy.x, enemy.radius, state.width - enemy.radius);
+  enemy.y = clamp(enemy.y, enemy.radius, state.height - enemy.radius);
+  enemy.shootTimer -= dt;
+  if (enemy.shootTimer <= 0) {
+    fireSpreadBullets(state, enemy.x, enemy.y, 205 + state.run.time * 0.45);
+    enemy.shootTimer = Math.max(1.45, 2.8 - state.run.time / 120);
+  }
+}
+
+function moveTowardPlayer(state: GameState, enemy: Enemy, distance: number): void {
+  const angle = Math.atan2(state.player.y - enemy.y, state.player.x - enemy.x);
+  enemy.x += Math.cos(angle) * distance;
+  enemy.y += Math.sin(angle) * distance;
 }
 
 function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
@@ -250,18 +299,26 @@ function updateParticles(state: GameState, dt: number): void {
   }
 }
 
-function spawnEnemy(state: GameState, boss: boolean): void {
+function spawnEnemy(state: GameState, kind: EnemyKind): void {
   const side = Math.floor(Math.random() * 4);
   const x = side === 0 ? -30 : side === 1 ? state.width + 30 : Math.random() * state.width;
   const y = side === 2 ? -30 : side === 3 ? state.height + 30 : Math.random() * state.height;
-  const enemy = getInactive(state.enemies, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 15, hp: 35, maxHp: 35, shootTimer: 1.4, contactDamage: 12, score: 100, xp: 24, boss: false, patternTimer: 0, pattern: 0 }));
-  Object.assign(enemy, boss ? { active: true, x: state.width / 2, y: 130, vx: 0, vy: 0, radius: 46, hp: 1800, maxHp: 1800, shootTimer: 0, contactDamage: 25, score: 2500, xp: 220, boss: true, patternTimer: 0.5, pattern: 0 } : { active: true, x, y, vx: 0, vy: 0, radius: 15, hp: 35 + state.run.time * 0.8, maxHp: 35 + state.run.time * 0.8, shootTimer: 1 + Math.random(), contactDamage: 12, score: 100, xp: 24, boss: false, patternTimer: 0, pattern: 0 });
+  const enemy = getInactive(state.enemies, () => ({ active: false, kind: 'shard' as EnemyKind, x: 0, y: 0, vx: 0, vy: 0, radius: 15, hp: 35, maxHp: 35, shootTimer: 1.4, contactDamage: 12, score: 100, xp: 24, boss: false, patternTimer: 0, pattern: 0 }));
+  Object.assign(enemy, enemySpawnState(state, kind, x, y));
+}
+
+function enemySpawnState(state: GameState, kind: EnemyKind, x: number, y: number): Partial<Enemy> {
+  const hpRamp = state.run.time * 0.6;
+  if (kind === 'boss') return { active: true, kind, x: state.width / 2, y: 130, vx: 0, vy: 0, radius: 46, hp: 1800, maxHp: 1800, shootTimer: 0, contactDamage: 25, score: 2500, xp: 220, boss: true, patternTimer: 0.5, pattern: 0 };
+  if (kind === 'sniper') return { active: true, kind, x, y, vx: 0, vy: 0, radius: 16, hp: 32 + hpRamp, maxHp: 32 + hpRamp, shootTimer: 0.8 + Math.random() * 0.7, contactDamage: 14, score: 120, xp: 28, boss: false, patternTimer: 0, pattern: 0 };
+  if (kind === 'spreader') return { active: true, kind, x, y, vx: 0, vy: 0, radius: 18, hp: 52 + hpRamp, maxHp: 52 + hpRamp, shootTimer: 1 + Math.random() * 0.8, contactDamage: 18, score: 160, xp: 34, boss: false, patternTimer: 0, pattern: 0 };
+  return { active: true, kind, x, y, vx: 0, vy: 0, radius: 13, hp: 24 + hpRamp, maxHp: 24 + hpRamp, shootTimer: 0, contactDamage: 10, score: 80, xp: 20, boss: false, patternTimer: 0, pattern: 0 };
 }
 
 function spawnBoss(state: GameState): void {
   state.bossSpawned = true;
   state.bossWarningTimer = 4;
-  spawnEnemy(state, true);
+  spawnEnemy(state, 'boss');
 }
 
 function spawnBullet(state: GameState, owner: 'player' | 'enemy', x: number, y: number, vx: number, vy: number, damage: number, life: number, radius: number, evolved: boolean): void {
@@ -272,6 +329,14 @@ function spawnBullet(state: GameState, owner: 'player' | 'enemy', x: number, y: 
 function fireEnemyBullet(state: GameState, x: number, y: number, speed: number): void {
   const angle = Math.atan2(state.player.y - y, state.player.x - x);
   spawnBullet(state, 'enemy', x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 10, 4, 5, false);
+}
+
+function fireSpreadBullets(state: GameState, x: number, y: number, speed: number): void {
+  const baseAngle = Math.atan2(state.player.y - y, state.player.x - x);
+  for (let i = -2; i <= 2; i += 1) {
+    const angle = baseAngle + i * 0.18;
+    spawnBullet(state, 'enemy', x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 9, 4.2, 5, false);
+  }
 }
 
 function defeatEnemy(state: GameState, enemy: Enemy): void {

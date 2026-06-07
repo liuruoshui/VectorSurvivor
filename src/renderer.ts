@@ -57,17 +57,55 @@ function renderPlayer(ctx: CanvasRenderingContext2D, state: GameState, input: In
 function renderEnemies(ctx: CanvasRenderingContext2D, state: GameState): void {
   for (const enemy of state.enemies) {
     if (!enemy.active) continue;
-    const color = enemy.boss ? '#ffd700' : '#ff4444';
-    glow(ctx, color, enemy.boss ? 24 : 12);
+    const color = enemyColor(enemy.kind);
+    glow(ctx, color, enemy.kind === 'boss' ? 24 : 12);
     ctx.strokeStyle = color;
-    ctx.lineWidth = enemy.boss ? 3 : 2;
-    polygon(ctx, enemy.x, enemy.y, enemy.radius, enemy.boss ? 8 : 3, state.run.time);
-    if (enemy.boss) {
+    ctx.lineWidth = enemy.kind === 'boss' ? 3 : 2;
+    polygon(ctx, enemy.x, enemy.y, enemy.radius, enemySides(enemy.kind), state.run.time * enemyRotationSpeed(enemy.kind));
+    if (enemy.kind === 'sniper') renderReticle(ctx, enemy.x, enemy.y, enemy.radius + 6, color);
+    if (enemy.kind === 'spreader') renderSpreaderWings(ctx, enemy.x, enemy.y, state.run.time, color);
+    if (enemy.kind === 'boss') {
       ctx.strokeStyle = 'rgba(255,255,255,0.75)';
       ctx.strokeRect(enemy.x - 70, enemy.y - 70, 140 * (enemy.hp / enemy.maxHp), 5);
     }
   }
   glow(ctx, 'transparent', 0);
+}
+
+function enemyColor(kind: string): string {
+  if (kind === 'boss') return '#ffd700';
+  if (kind === 'sniper') return '#ff44aa';
+  if (kind === 'spreader') return '#ff8844';
+  return '#ff4444';
+}
+
+function enemySides(kind: string): number {
+  if (kind === 'boss') return 8;
+  if (kind === 'sniper') return 4;
+  if (kind === 'spreader') return 5;
+  return 3;
+}
+
+function enemyRotationSpeed(kind: string): number {
+  if (kind === 'sniper') return -0.8;
+  if (kind === 'spreader') return 1.4;
+  return 1;
+}
+
+function renderReticle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  line(ctx, x - radius - 4, y, x - radius + 4, y);
+  line(ctx, x + radius - 4, y, x + radius + 4, y);
+}
+
+function renderSpreaderWings(ctx: CanvasRenderingContext2D, x: number, y: number, time: number, color: string): void {
+  ctx.strokeStyle = color;
+  const spread = 18 + Math.sin(time * 4) * 3;
+  line(ctx, x - spread, y - 8, x - spread - 10, y + 8);
+  line(ctx, x + spread, y - 8, x + spread + 10, y + 8);
 }
 
 function renderBullets(ctx: CanvasRenderingContext2D, state: GameState): void {

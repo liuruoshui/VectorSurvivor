@@ -41,11 +41,11 @@ The system SHALL use HTML and CSS overlays for non-gameplay-canvas interface ele
 - **THEN** the system displays the level-up choices or result screen as an HTML overlay while gameplay simulation is paused
 
 ### Requirement: Enemy Combat Loop
-The system SHALL spawn enemies that pressure the player through movement and aimed bullets.
+The system SHALL spawn enemies that pressure the player through time-directed movement and bullet-pattern variety.
 
 #### Scenario: Enemy spawn and behavior
 - **WHEN** a run is active
-- **THEN** the system periodically spawns enemies that move toward or around the player and fire aimed bullets at intervals
+- **THEN** the system periodically spawns enemies from the currently eligible wave pool, including collision-focused enemies, aimed-shot enemies, and spread-shot enemies as the run progresses
 
 #### Scenario: Enemy defeat
 - **WHEN** player damage reduces an enemy's HP to zero

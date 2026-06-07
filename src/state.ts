@@ -1,0 +1,47 @@
+import type { GameState, Player, RunStats, Weapon } from './types';
+import { loadMeta } from './persistence';
+
+export function createPlayer(width: number, height: number): Player {
+  return { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 16, hitRadius: 5, hp: 100, maxHp: 100, speed: 300, invuln: 0, damageMultiplier: 1, fireRateMultiplier: 1, pickupRadius: 82 };
+}
+
+export function createWeapon(): Weapon {
+  return { level: 1, cooldown: 0, evolved: false, capacitor: false };
+}
+
+export function createRunStats(): RunStats {
+  return { time: 0, score: 0, kills: 0, graze: 0, level: 1, xp: 0, nextXp: 100, bossDefeated: false, vectorCoreEarned: 0 };
+}
+
+export function createGameState(width: number, height: number): GameState {
+  return {
+    mode: 'menu',
+    width,
+    height,
+    lastTime: performance.now(),
+    spawnTimer: 0,
+    bossSpawned: false,
+    bossWarningTimer: 0,
+    meta: loadMeta(),
+    player: createPlayer(width, height),
+    weapon: createWeapon(),
+    run: createRunStats(),
+    bullets: [],
+    enemies: [],
+    gems: [],
+    particles: [],
+  };
+}
+
+export function resetRunState(state: GameState): void {
+  Object.assign(state.player, createPlayer(state.width, state.height));
+  Object.assign(state.weapon, createWeapon());
+  state.run = createRunStats();
+  state.bullets.length = 0;
+  state.enemies.length = 0;
+  state.gems.length = 0;
+  state.particles.length = 0;
+  state.spawnTimer = 0;
+  state.bossSpawned = false;
+  state.bossWarningTimer = 0;
+}

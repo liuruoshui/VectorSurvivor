@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# AI assistant local tooling
+.claude/
+.codebuddy/
+.codex/
+.trae/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# TypeScript / Vite cache
+*.tsbuildinfo
+.vite/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

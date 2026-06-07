@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vector Survivor MVP</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Vector Survivor game canvas"></canvas>
+      <section id="menu" class="panel overlay">
+        <div class="logo">VECTOR SURVIVOR</div>
+        <p class="subtitle">2-minute Canvas2D MVP</p>
+        <div id="menu-stats" class="stats-grid"></div>
+        <button id="start-button">Start Run</button>
+        <p class="hint">WASD / Arrow keys move · Mouse aims · Hold left mouse to fire · Esc pauses</p>
+      </section>
+      <section id="hud" class="hud hidden">
+        <div>Time <strong id="hud-time">02:00</strong></div>
+        <div>HP <strong id="hud-hp">100</strong></div>
+        <div>Lv <strong id="hud-level">1</strong> <span id="hud-xp">0/100</span></div>
+        <div>Score <strong id="hud-score">0</strong></div>
+        <div>Graze <strong id="hud-graze">0</strong></div>
+        <div id="hud-weapon">Pulse Cannon Lv.1</div>
+      </section>
+      <div id="boss-warning" class="boss-warning hidden">CORE MATRIX LITE INBOUND</div>
+      <section id="level-up" class="panel overlay hidden">
+        <h1>LEVEL UP</h1>
+        <div id="upgrade-options" class="cards"></div>
+      </section>
+      <section id="pause" class="panel overlay hidden">
+        <h1>Paused</h1>
+        <button id="resume-button">Resume</button>
+      </section>
+      <section id="result" class="panel overlay hidden">
+        <h1 id="result-title">Result</h1>
+        <div id="result-stats" class="stats-grid"></div>
+        <button id="again-button">Run Again</button>
+        <button id="menu-button">Main Menu</button>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

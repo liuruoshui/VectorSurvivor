@@ -1,4 +1,4 @@
-import type { GameState, Player, RunStats, Weapon } from './types';
+import type { GameState, OrbitBlade, Player, RunStats, Weapon } from './types';
 import { loadMeta } from './persistence';
 
 export function createPlayer(width: number, height: number): Player {
@@ -7,6 +7,10 @@ export function createPlayer(width: number, height: number): Player {
 
 export function createWeapon(): Weapon {
   return { level: 1, cooldown: 0, evolved: false, capacitor: false };
+}
+
+export function createOrbitBlade(): OrbitBlade {
+  return { owned: false, level: 0, angle: 0, hitCooldown: 0 };
 }
 
 export function createRunStats(): RunStats {
@@ -25,6 +29,7 @@ export function createGameState(width: number, height: number): GameState {
     meta: loadMeta(),
     player: createPlayer(width, height),
     weapon: createWeapon(),
+    orbitBlade: createOrbitBlade(),
     run: createRunStats(),
     bullets: [],
     enemies: [],
@@ -36,6 +41,7 @@ export function createGameState(width: number, height: number): GameState {
 export function resetRunState(state: GameState): void {
   Object.assign(state.player, createPlayer(state.width, state.height));
   Object.assign(state.weapon, createWeapon());
+  Object.assign(state.orbitBlade, createOrbitBlade());
   state.run = createRunStats();
   state.bullets.length = 0;
   state.enemies.length = 0;

@@ -111,10 +111,15 @@ export function createUi(callbacks: UiCallbacks) {
       elements.hudXp.textContent = `${Math.floor(state.run.xp)}/${state.run.nextXp}`;
       elements.hudScore.textContent = String(Math.floor(state.run.score));
       elements.hudGraze.textContent = String(state.run.graze);
-      elements.hudWeapon.textContent = `${state.weapon.evolved ? 'Supernova Pulse' : 'Pulse Cannon'} Lv.${state.weapon.level}${state.weapon.capacitor ? ' + Capacitor' : ''}`;
+      elements.hudWeapon.textContent = weaponText(state);
       elements.bossWarning.classList.toggle('hidden', state.bossWarningTimer <= 0);
     },
   };
+}
+
+function weaponText(state: GameState): string {
+  const primary = `${state.weapon.evolved ? 'Supernova Pulse' : 'Pulse Cannon'} Lv.${state.weapon.level}${state.weapon.capacitor ? ' + Capacitor' : ''}`;
+  return state.orbitBlade.owned ? `${primary} | Orbit Blade Lv.${state.orbitBlade.level}` : primary;
 }
 
 function getEl(id: string): HTMLElement {

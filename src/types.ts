@@ -1,5 +1,5 @@
 export type GameMode = 'menu' | 'playing' | 'levelUp' | 'paused' | 'victory' | 'defeat';
-export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution';
+export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; evolved: boolean };
@@ -32,6 +32,13 @@ export type Weapon = {
   capacitor: boolean;
 };
 
+export type OrbitBlade = {
+  owned: boolean;
+  level: number;
+  angle: number;
+  hitCooldown: number;
+};
+
 export type RunStats = {
   time: number;
   score: number;
@@ -55,6 +62,7 @@ export type GameState = {
   meta: MetaStats;
   player: Player;
   weapon: Weapon;
+  orbitBlade: OrbitBlade;
   run: RunStats;
   bullets: Bullet[];
   enemies: Enemy[];

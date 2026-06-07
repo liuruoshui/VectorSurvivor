@@ -18,6 +18,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, input: I
   renderGems(ctx, state);
   renderBullets(ctx, state);
   renderEnemies(ctx, state);
+  renderOrbitBlade(ctx, state);
   renderPlayer(ctx, state, input);
   renderParticles(ctx, state);
 }
@@ -74,6 +75,27 @@ function renderBullets(ctx: CanvasRenderingContext2D, state: GameState): void {
     if (!bullet.active) continue;
     glow(ctx, bullet.owner === 'player' ? '#80eeff' : '#ff44aa', bullet.owner === 'player' ? 10 : 8);
     circle(ctx, bullet.x, bullet.y, bullet.radius, bullet.owner === 'player' ? '#80eeff' : '#ff6644');
+  }
+  glow(ctx, 'transparent', 0);
+}
+
+function renderOrbitBlade(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const { orbitBlade, player } = state;
+  if (!orbitBlade.owned) return;
+  const count = orbitBlade.level;
+  const orbitRadius = 52 + orbitBlade.level * 6;
+  const bladeRadius = 11 + orbitBlade.level;
+  glow(ctx, '#b366ff', 16);
+  ctx.strokeStyle = 'rgba(179,102,255,0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, orbitRadius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#b366ff';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < count; i += 1) {
+    const angle = orbitBlade.angle + (Math.PI * 2 * i) / count;
+    polygon(ctx, player.x + Math.cos(angle) * orbitRadius, player.y + Math.sin(angle) * orbitRadius, bladeRadius, 4, -angle);
   }
   glow(ctx, 'transparent', 0);
 }

@@ -1,3 +1,4 @@
+import { GRAZE_RADIUS } from './combatSystem';
 import type { GameState } from './types';
 import type { InputState } from './input';
 
@@ -36,9 +37,11 @@ function renderGrid(ctx: CanvasRenderingContext2D, state: GameState): void {
 
 function renderPlayer(ctx: CanvasRenderingContext2D, state: GameState, input: InputState): void {
   const { player } = state;
+  player.aimAngle = Math.atan2(input.mouse.y - player.y, input.mouse.x - player.x);
+  renderGrazeZone(ctx, state);
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(Math.atan2(input.mouse.y - player.y, input.mouse.x - player.x));
+  ctx.rotate(player.aimAngle);
   glow(ctx, '#00d4ff', 16);
   ctx.strokeStyle = player.invuln > 0 ? '#ffffff' : '#00d4ff';
   ctx.lineWidth = 2;
@@ -52,6 +55,20 @@ function renderPlayer(ctx: CanvasRenderingContext2D, state: GameState, input: In
   ctx.restore();
   glow(ctx, '#ffffff', 10);
   circle(ctx, player.x, player.y, player.hitRadius, '#ffffff');
+  glow(ctx, 'transparent', 0);
+}
+
+function renderGrazeZone(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const { player } = state;
+  const flash = state.run.grazeComboFlashTimer > 0;
+  glow(ctx, state.passives.grazeReactor ? '#44ffdd' : '#ffd700', flash ? 18 : 12);
+  ctx.strokeStyle = state.passives.grazeReactor ? 'rgba(68,255,221,0.7)' : 'rgba(255,215,0,0.62)';
+  ctx.lineWidth = flash ? 4 : 2;
+  ctx.setLineDash(flash ? [] : [6, 6]);
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, GRAZE_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
   glow(ctx, 'transparent', 0);
 }
 

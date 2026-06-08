@@ -32,6 +32,7 @@ type UiElements = {
   hudXp: HTMLElement;
   hudScore: HTMLElement;
   hudGraze: HTMLElement;
+  hudCombo: HTMLElement;
   hudWeapon: HTMLElement;
 };
 
@@ -57,6 +58,7 @@ export function createUi(callbacks: UiCallbacks) {
     hudXp: getEl('hud-xp'),
     hudScore: getEl('hud-score'),
     hudGraze: getEl('hud-graze'),
+    hudCombo: getEl('hud-combo'),
     hudWeapon: getEl('hud-weapon'),
   };
 
@@ -111,7 +113,19 @@ export function createUi(callbacks: UiCallbacks) {
       elements.hudXp.textContent = `${Math.floor(state.run.xp)}/${state.run.nextXp}`;
       elements.hudScore.textContent = String(Math.floor(state.run.score));
       elements.hudGraze.textContent = String(state.run.graze);
+      const combo = state.run.grazeCombo;
+      if (combo > 1 && state.run.grazeComboTimer > 0) {
+        elements.hudCombo.style.display = 'inline';
+        const rewardStep = state.passives.grazeReactor ? 2 : 3;
+        const nextReward = (Math.floor(combo / rewardStep) + 1) * rewardStep;
+        const flash = state.run.grazeComboFlashTimer > 0 && state.run.grazeComboFlashTimer % 0.25 < 0.12;
+        const comboColor = state.passives.grazeReactor ? (flash ? '#44ffdd' : '#22ccaa') : (flash ? '#ffd700' : '#ffaa00');
+        elements.hudCombo.innerHTML = `Combo <strong style="color:${comboColor}">${combo}</strong> <span style="font-size:0.7em">→${nextReward}</span>`;
+      } else {
+        elements.hudCombo.style.display = 'none';
+      }
       elements.hudWeapon.textContent = weaponText(state);
+      elements.bossWarning.textContent = state.warningText;
       elements.bossWarning.classList.toggle('hidden', state.bossWarningTimer <= 0);
     },
   };
@@ -124,7 +138,7 @@ function weaponText(state: GameState): string {
   if (state.novaDrone.owned) secondary.push(`Nova Drone Lv.${state.novaDrone.level}`);
   const passives = [];
   if (state.passives.magnetMatrix) passives.push('Magnet');
-  if (state.passives.grazeReactor) passives.push('Graze Reactor');
+  if (state.passives.grazeReactor) passives.push('Graze Reactor: Combo+');
   if (state.passives.shieldPlating) passives.push('Shield');
   return [primary, ...secondary, passives.length > 0 ? `Passives: ${passives.join(', ')}` : ''].filter(Boolean).join(' | ');
 }

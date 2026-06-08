@@ -2,7 +2,7 @@ export type GameMode = 'menu' | 'playing' | 'levelUp' | 'paused' | 'victory' | '
 export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit' | 'nova' | 'magnet' | 'grazeReactor' | 'shield' | 'repair';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
-export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; evolved: boolean };
+export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; grazeInside: boolean; evolved: boolean };
 export type EnemyKind = 'shard' | 'sniper' | 'spreader' | 'boss';
 export type Enemy = Entity & { kind: EnemyKind; hp: number; maxHp: number; shootTimer: number; contactDamage: number; score: number; xp: number; boss: boolean; patternTimer: number; pattern: number };
 export type Gem = Entity & { xp: number };
@@ -17,6 +17,7 @@ export type Player = {
   vy: number;
   radius: number;
   hitRadius: number;
+  aimAngle: number;
   hp: number;
   maxHp: number;
   speed: number;
@@ -61,6 +62,10 @@ export type RunStats = {
   score: number;
   kills: number;
   graze: number;
+  grazeCombo: number;
+  grazeComboTimer: number;
+  grazeRewardLevel: number;
+  grazeComboFlashTimer: number;
   level: number;
   xp: number;
   nextXp: number;
@@ -76,6 +81,7 @@ export type GameState = {
   spawnTimer: number;
   bossSpawned: boolean;
   bossWarningTimer: number;
+  warningText: string;
   meta: MetaStats;
   player: Player;
   weapon: Weapon;

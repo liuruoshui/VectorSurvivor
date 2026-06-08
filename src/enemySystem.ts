@@ -1,4 +1,4 @@
-import { BOSS_TIME, RUN_DURATION } from './constants';
+import { BOSS_TIME, PRESSURE_WINDOWS, RUN_DURATION } from './constants';
 import type { Enemy, EnemyKind, GameState } from './types';
 import { clamp } from './math';
 import { getInactive } from './pool';
@@ -6,10 +6,15 @@ import { fireEnemyBullet, fireSpreadBullets } from './bulletSystem';
 
 export function updateSpawning(state: GameState, dt: number): void {
   state.spawnTimer -= dt;
+  if (isPressureWarning(state.run.time)) {
+    state.bossWarningTimer = Math.max(state.bossWarningTimer, 0.15);
+    state.warningText = 'VECTOR SURGE INCOMING';
+  }
   if (state.spawnTimer > 0) return;
+  const pressure = isPressurePeak(state.run.time);
   const ramp = 1 + state.run.time / RUN_DURATION;
-  spawnEnemy(state, pickEnemyKind(state.run.time));
-  state.spawnTimer = Math.max(0.35, 1.25 / ramp);
+  spawnEnemy(state, pressure ? pickPressureEnemyKind(state.run.time) : pickEnemyKind(state.run.time));
+  state.spawnTimer = Math.max(pressure ? 0.26 : 0.35, (pressure ? 0.85 : 1.25) / ramp);
 }
 
 export function updateRegularEnemy(state: GameState, enemy: Enemy, dt: number): void {
@@ -34,6 +39,20 @@ function pickEnemyKind(time: number): EnemyKind {
   return roll < 0.35 ? 'shard' : roll < 0.65 ? 'sniper' : 'spreader';
 }
 
+function pickPressureEnemyKind(time: number): EnemyKind {
+  const roll = Math.random();
+  if (time < 60) return roll < 0.35 ? 'shard' : 'sniper';
+  return roll < 0.25 ? 'shard' : roll < 0.55 ? 'sniper' : 'spreader';
+}
+
+function isPressurePeak(time: number): boolean {
+  return PRESSURE_WINDOWS.some((window) => time >= window.peakStart && time < window.peakEnd);
+}
+
+function isPressureWarning(time: number): boolean {
+  return PRESSURE_WINDOWS.some((window) => time >= window.warnStart && time < window.peakStart);
+}
+
 function updateShardEnemy(state: GameState, enemy: Enemy, dt: number): void {
   moveTowardPlayer(state, enemy, (150 + state.run.time * 0.35) * dt);
 }
@@ -55,8 +74,9 @@ function updateSniperEnemy(state: GameState, enemy: Enemy, dt: number): void {
   enemy.y = clamp(enemy.y, enemy.radius, state.height - enemy.radius);
   enemy.shootTimer -= dt;
   if (enemy.shootTimer <= 0) {
-    fireEnemyBullet(state, enemy.x, enemy.y, 245 + state.run.time * 0.55);
-    enemy.shootTimer = Math.max(1.15, 2.25 - state.run.time / 100);
+    const pressure = isPressurePeak(state.run.time);
+    fireEnemyBullet(state, enemy.x, enemy.y, 245 + state.run.time * 0.55 + (pressure ? 35 : 0));
+    enemy.shootTimer = Math.max(pressure ? 0.85 : 1.15, (pressure ? 1.65 : 2.25) - state.run.time / 100);
   }
 }
 
@@ -70,8 +90,9 @@ function updateSpreaderEnemy(state: GameState, enemy: Enemy, dt: number): void {
   enemy.y = clamp(enemy.y, enemy.radius, state.height - enemy.radius);
   enemy.shootTimer -= dt;
   if (enemy.shootTimer <= 0) {
-    fireSpreadBullets(state, enemy.x, enemy.y, 205 + state.run.time * 0.45);
-    enemy.shootTimer = Math.max(1.45, 2.8 - state.run.time / 120);
+    const pressure = isPressurePeak(state.run.time);
+    fireSpreadBullets(state, enemy.x, enemy.y, 205 + state.run.time * 0.45 + (pressure ? 30 : 0));
+    enemy.shootTimer = Math.max(pressure ? 1.05 : 1.45, (pressure ? 2.05 : 2.8) - state.run.time / 120);
   }
 }
 

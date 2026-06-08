@@ -5,6 +5,7 @@ import { burst } from './particleSystem';
 
 export function updatePlayer(state: GameState, input: InputState, dt: number): void {
   const { player } = state;
+  player.aimAngle = Math.atan2(input.mouse.y - player.y, input.mouse.x - player.x);
   const left = input.keys.has('a') || input.keys.has('arrowleft');
   const right = input.keys.has('d') || input.keys.has('arrowright');
   const up = input.keys.has('w') || input.keys.has('arrowup');

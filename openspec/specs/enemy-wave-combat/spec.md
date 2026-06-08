@@ -16,7 +16,7 @@ The system SHALL support distinct regular enemy archetypes for the 120-second MV
 - **THEN** the system creates a mid-range enemy that fires a spread-pattern volley at intervals
 
 ### Requirement: Time-Based Wave Director
-The system SHALL choose regular enemy archetypes according to elapsed run time during the MVP survival run.
+The system SHALL choose regular enemy archetypes and readable pressure rhythm according to elapsed run time during the MVP survival run.
 
 #### Scenario: Early wave uses Shards
 - **WHEN** gameplay is active before 30 seconds of run time
@@ -30,12 +30,20 @@ The system SHALL choose regular enemy archetypes according to elapsed run time d
 - **WHEN** gameplay is active from 60 seconds through before the boss segment
 - **THEN** regular enemy spawns can include Shard, Sniper, and Spreader enemies
 
+#### Scenario: Scheduled pressure peak
+- **WHEN** gameplay reaches a configured mid-run or late-run pressure peak window
+- **THEN** the wave director increases pressure through readable enemy or bullet-pattern behavior and provides a context-aware regular pressure warning or visual telegraph before the peak becomes dangerous
+
+#### Scenario: Scheduled recovery window
+- **WHEN** a configured pressure peak window ends
+- **THEN** the wave director reduces pressure compared with the peak window so the player has a clear recovery opportunity
+
 #### Scenario: Boss segment preserves mixed regular pressure
 - **WHEN** Core Matrix Lite is active during the final segment
 - **THEN** the wave director continues to spawn regular enemies from the available mixed enemy pool without preventing boss behavior
 
 ### Requirement: Regular Enemy Bullet Patterns
-The system SHALL support aimed and spread bullet patterns from regular enemies using existing enemy bullet interactions.
+The system SHALL support aimed and spread bullet patterns from regular enemies using existing enemy bullet interactions and pressure-rhythm pacing.
 
 #### Scenario: Sniper fires aimed bullet
 - **WHEN** a Sniper enemy fires
@@ -51,7 +59,11 @@ The system SHALL support aimed and spread bullet patterns from regular enemies u
 
 #### Scenario: Enemy pattern bullets can be grazed
 - **WHEN** an aimed or spread enemy bullet passes within graze distance of the player hitbox without hitting the player
-- **THEN** the system counts the graze once for that bullet using the existing graze behavior
+- **THEN** the system counts the graze once for that bullet using the existing graze behavior and updates graze combo state
+
+#### Scenario: Pressure pattern remains readable
+- **WHEN** enemy bullets are emitted as part of a pressure peak
+- **THEN** the system uses bullet directions, timing, or spacing that gives the player visible dodge lanes or readable movement choices
 
 ### Requirement: Enemy Archetype Presentation
 The system SHALL visually distinguish regular enemy archetypes with Canvas2D neon vector-style presentation.

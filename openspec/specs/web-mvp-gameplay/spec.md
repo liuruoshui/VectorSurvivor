@@ -116,15 +116,23 @@ The system SHALL count near-misses between enemy bullets and the player hitbox a
 - **THEN** the system increments the graze count and awards graze score for that bullet once
 
 ### Requirement: Lightweight Boss Segment
-The system SHALL introduce a lightweight boss pressure segment near the end of the run.
+The system SHALL introduce a lightweight boss pressure segment near the end of the run with readable attack peaks and recovery windows.
 
 #### Scenario: Boss appears
 - **WHEN** the run timer reaches 90 seconds
-- **THEN** the system spawns Core Matrix Lite and displays a boss warning or boss HUD state
+- **THEN** the system spawns Core Matrix Lite and displays a boss-specific warning or boss HUD state
 
 #### Scenario: Boss attacks
 - **WHEN** Core Matrix Lite is active
 - **THEN** the boss uses at least two bullet patterns that can be dodged by the player
+
+#### Scenario: Boss pressure peak warning
+- **WHEN** Core Matrix Lite is about to begin a stronger pressure pattern
+- **THEN** the system provides a readable boss-pattern warning or telegraph before the pattern becomes dangerous
+
+#### Scenario: Boss recovery window
+- **WHEN** Core Matrix Lite finishes a stronger pressure pattern
+- **THEN** the system provides a lower-pressure recovery window before the next major pressure peak
 
 #### Scenario: Boss defeat is optional
 - **WHEN** the player defeats Core Matrix Lite before 120 seconds

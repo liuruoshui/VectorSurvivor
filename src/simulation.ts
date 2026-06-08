@@ -7,6 +7,7 @@ import { updateSpawning, updateRegularEnemy } from './enemySystem';
 import { updateBoss } from './bossSystem';
 import { updateBullets } from './bulletSystem';
 import { updateGems } from './xpSystem';
+import { updateGrazeCombo } from './combatSystem';
 import { burst, updateParticles } from './particleSystem';
 import { updateBossTiming, resolveRunState, updateRunClock } from './runSystem';
 
@@ -26,6 +27,7 @@ export function updateSimulation(state: GameState, input: InputState, dt: number
   updateSpawning(state, dt);
   updateEnemies(state, dt);
   updateBullets(state, dt);
+  updateGrazeCombo(state, dt);
   updateGems(state, dt, callbacks);
   updateParticles(state, dt);
   updateBossTiming(state);

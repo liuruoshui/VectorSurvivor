@@ -19,7 +19,7 @@ export function buildUpgradeOptions(state: GameState): Upgrade[] {
   if (!novaDrone.owned) buildChoices.push({ kind: 'nova', title: 'Nova Drone', description: 'Acquire an autonomous drone that fires at nearby enemies.' });
   else if (novaDrone.level < 3) buildChoices.push({ kind: 'nova', title: `Nova Drone Lv.${novaDrone.level + 1}`, description: 'Improve drone damage, cadence, and targeting.' });
   if (!passives.magnetMatrix) buildChoices.push({ kind: 'magnet', title: 'Magnet Matrix', description: 'Greatly improve XP gem pickup range.' });
-  if (!passives.grazeReactor) buildChoices.push({ kind: 'grazeReactor', title: 'Graze Reactor', description: 'Graze events grant extra score and pulse energy.' });
+  if (!passives.grazeReactor) buildChoices.push({ kind: 'grazeReactor', title: 'Graze Reactor', description: 'Graze combos last longer, reward every 2 grazes, and accelerate Pulse cooldown.' });
   if (!passives.shieldPlating) buildChoices.push({ kind: 'shield', title: 'Shield Plating', description: 'Increase maximum HP and restore the added armor.' });
 
   const choices = draftChoices(buildChoices, genericChoices, recovery);

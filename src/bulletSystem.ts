@@ -22,8 +22,8 @@ export function updateBullets(state: GameState, dt: number): void {
 }
 
 export function spawnBullet(state: GameState, owner: 'player' | 'enemy', x: number, y: number, vx: number, vy: number, damage: number, life: number, radius: number, evolved: boolean): void {
-  const bullet = getInactive<Bullet>(state.bullets, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 0, owner: 'player', damage: 0, life: 0, grazed: false, evolved: false }));
-  Object.assign(bullet, { active: true, x, y, vx, vy, radius, owner, damage, life, grazed: false, evolved });
+  const bullet = getInactive<Bullet>(state.bullets, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 0, owner: 'player', damage: 0, life: 0, grazed: false, grazeInside: false, evolved: false }));
+  Object.assign(bullet, { active: true, x, y, vx, vy, radius, owner, damage, life, grazed: false, grazeInside: false, evolved });
 }
 
 export function fireEnemyBullet(state: GameState, x: number, y: number, speed: number): void {

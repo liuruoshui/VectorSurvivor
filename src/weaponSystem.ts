@@ -21,6 +21,27 @@ export function updateWeapon(state: GameState, input: InputState, dt: number): v
   burst(state, player.x, player.y, '#80eeff', 2);
 }
 
+export function updateNovaDrone(state: GameState, dt: number): void {
+  const { novaDrone, player } = state;
+  if (!novaDrone.owned) return;
+  const stats = novaDroneStats(novaDrone.level);
+  novaDrone.angle += dt * 2.4;
+  novaDrone.cooldown = Math.max(0, novaDrone.cooldown - dt);
+  novaDrone.beamTimer = Math.max(0, novaDrone.beamTimer - dt);
+  if (novaDrone.cooldown > 0) return;
+  const targets = nearestEnemies(state, stats.range, stats.targets);
+  if (targets.length === 0) return;
+
+  for (const enemy of targets) {
+    damageEnemy(state, enemy, stats.damage * player.damageMultiplier, 8, enemy.x, enemy.y, '#44ffdd');
+    novaDrone.beamX = enemy.x;
+    novaDrone.beamY = enemy.y;
+    novaDrone.beamTimer = 0.12;
+  }
+  novaDrone.cooldown = stats.cooldown;
+  burst(state, player.x, player.y, '#44ffdd', 2);
+}
+
 export function updateOrbitBlade(state: GameState, dt: number): void {
   const { orbitBlade } = state;
   if (!orbitBlade.owned) return;
@@ -64,6 +85,15 @@ function pulseStats(level: number): { damage: number; fireRate: number; count: n
   return levels[Math.min(level, 3) - 1];
 }
 
+function novaDroneStats(level: number): { damage: number; cooldown: number; range: number; targets: number } {
+  const levels = [
+    { damage: 14, cooldown: 0.85, range: 360, targets: 1 },
+    { damage: 18, cooldown: 0.7, range: 420, targets: 1 },
+    { damage: 22, cooldown: 0.62, range: 460, targets: 2 },
+  ];
+  return levels[Math.min(level, 3) - 1];
+}
+
 function orbitBladeStats(level: number): { count: number; orbitRadius: number; bladeRadius: number; damage: number; spinSpeed: number; hitInterval: number } {
   const levels = [
     { count: 1, orbitRadius: 58, bladeRadius: 12, damage: 12, spinSpeed: 4.8, hitInterval: 0.22 },
@@ -78,4 +108,11 @@ function hitEnemiesWithOrbitBlade(state: GameState, x: number, y: number, radius
     if (!enemy.active || !circleHit(x, y, radius, enemy.x, enemy.y, enemy.radius)) continue;
     damageEnemy(state, enemy, damage, 5, x, y, '#b366ff');
   }
+}
+
+function nearestEnemies(state: GameState, range: number, count: number) {
+  return state.enemies
+    .filter((enemy) => enemy.active && Math.hypot(enemy.x - state.player.x, enemy.y - state.player.y) <= range)
+    .sort((a, b) => Math.hypot(a.x - state.player.x, a.y - state.player.y) - Math.hypot(b.x - state.player.x, b.y - state.player.y))
+    .slice(0, count);
 }

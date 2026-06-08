@@ -2,7 +2,7 @@ import type { Enemy, GameState } from './types';
 import type { InputState } from './input';
 import { circleHit } from './math';
 import { updatePlayer, damagePlayer } from './playerSystem';
-import { updateWeapon, updateOrbitBlade } from './weaponSystem';
+import { updateWeapon, updateOrbitBlade, updateNovaDrone } from './weaponSystem';
 import { updateSpawning, updateRegularEnemy } from './enemySystem';
 import { updateBoss } from './bossSystem';
 import { updateBullets } from './bulletSystem';
@@ -22,6 +22,7 @@ export function updateSimulation(state: GameState, input: InputState, dt: number
   updatePlayer(state, input, dt);
   updateWeapon(state, input, dt);
   updateOrbitBlade(state, dt);
+  updateNovaDrone(state, dt);
   updateSpawning(state, dt);
   updateEnemies(state, dt);
   updateBullets(state, dt);

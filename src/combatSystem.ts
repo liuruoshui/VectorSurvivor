@@ -25,8 +25,9 @@ export function hitPlayerOrGraze(state: GameState, bullet: Bullet): void {
   if (!bullet.grazed && circleHit(bullet.x, bullet.y, bullet.radius + 12, state.player.x, state.player.y, state.player.hitRadius)) {
     bullet.grazed = true;
     state.run.graze += 1;
-    state.run.score += 15;
-    burst(state, state.player.x, state.player.y, '#ffd700', 1);
+    state.run.score += state.passives.grazeReactor ? 30 : 15;
+    if (state.passives.grazeReactor) state.weapon.cooldown = Math.max(0, state.weapon.cooldown - 0.08);
+    burst(state, state.player.x, state.player.y, state.passives.grazeReactor ? '#44ffdd' : '#ffd700', state.passives.grazeReactor ? 2 : 1);
   }
 }
 

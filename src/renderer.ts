@@ -19,6 +19,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, input: I
   renderBullets(ctx, state);
   renderEnemies(ctx, state);
   renderOrbitBlade(ctx, state);
+  renderNovaDrone(ctx, state);
   renderPlayer(ctx, state, input);
   renderParticles(ctx, state);
 }
@@ -134,6 +135,26 @@ function renderOrbitBlade(ctx: CanvasRenderingContext2D, state: GameState): void
   for (let i = 0; i < count; i += 1) {
     const angle = orbitBlade.angle + (Math.PI * 2 * i) / count;
     polygon(ctx, player.x + Math.cos(angle) * orbitRadius, player.y + Math.sin(angle) * orbitRadius, bladeRadius, 4, -angle);
+  }
+  glow(ctx, 'transparent', 0);
+}
+
+function renderNovaDrone(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const { novaDrone, player } = state;
+  if (!novaDrone.owned) return;
+  const orbitRadius = 34;
+  const x = player.x + Math.cos(novaDrone.angle) * orbitRadius;
+  const y = player.y + Math.sin(novaDrone.angle) * orbitRadius;
+  glow(ctx, '#44ffdd', 14);
+  ctx.strokeStyle = '#44ffdd';
+  ctx.lineWidth = 2;
+  polygon(ctx, x, y, 9 + novaDrone.level, 6, novaDrone.angle);
+  ctx.strokeStyle = 'rgba(68,255,221,0.35)';
+  line(ctx, player.x, player.y, x, y);
+  if (novaDrone.beamTimer > 0) {
+    ctx.strokeStyle = 'rgba(68,255,221,0.8)';
+    ctx.lineWidth = 3;
+    line(ctx, x, y, novaDrone.beamX, novaDrone.beamY);
   }
   glow(ctx, 'transparent', 0);
 }

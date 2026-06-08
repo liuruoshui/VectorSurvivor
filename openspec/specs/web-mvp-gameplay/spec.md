@@ -23,22 +23,26 @@ The system SHALL support PC-first keyboard and mouse controls for movement, aimi
 - **THEN** the Pulse Cannon fires toward the mouse position according to its current weapon stats
 
 ### Requirement: Canvas Gameplay Rendering
-The system SHALL render the gameplay field with Canvas2D using neon vector-style primitives with clear readability for core gameplay pickups.
+The system SHALL render the gameplay field with Canvas2D using neon vector-style primitives with clear readability for core gameplay pickups and owned run build effects.
 
 #### Scenario: Render core gameplay entities
 - **WHEN** gameplay is active
-- **THEN** the system renders the arena grid, player ship, player bullets, enemies, enemy bullets, bright XP gems, boss, owned secondary weapon visuals, and basic particle feedback on the canvas
+- **THEN** the system renders the arena grid, player ship, player bullets, enemies, enemy bullets, bright XP gems, boss, owned secondary weapon visuals, named passive visual effects where applicable, and basic particle feedback on the canvas
 
 ### Requirement: HTML Overlay UI
-The system SHALL use HTML and CSS overlays for non-gameplay-canvas interface elements.
+The system SHALL use HTML and CSS overlays for non-gameplay-canvas interface elements, including clear presentation of expanded run build choices.
 
 #### Scenario: Display HUD
 - **WHEN** a run is active
-- **THEN** the system displays time, HP, level, XP progress, score, graze count, primary and owned secondary weapon state, and boss warning when relevant
+- **THEN** the system displays time, HP, level, XP progress, score, graze count, primary and owned secondary weapon state, relevant named passive state, and boss warning when relevant
 
 #### Scenario: Display modal states
 - **WHEN** the player levels up or the run ends
 - **THEN** the system displays the level-up choices or result screen as an HTML overlay while gameplay simulation is paused
+
+#### Scenario: Display expanded upgrade cards
+- **WHEN** the level-up overlay presents a Nova Drone or named passive choice
+- **THEN** the card displays a readable title and concise effect description consistent with existing upgrade cards
 
 ### Requirement: Enemy Combat Loop
 The system SHALL spawn enemies that pressure the player through time-directed movement and bullet-pattern variety.
@@ -63,7 +67,7 @@ The system SHALL track player HP and end the run when HP reaches zero.
 - **THEN** the system ends the run in defeat and displays the result screen
 
 ### Requirement: XP and Level-Up Choices
-The system SHALL support XP gem pickup and paused level-up choices, including eligible primary weapon, secondary weapon, stat upgrade choices, and conditional recovery choices.
+The system SHALL support XP gem pickup and paused level-up choices, including eligible primary weapon, multiple secondary weapon, named passive, stat upgrade, and conditional recovery choices.
 
 #### Scenario: Pick up XP gems
 - **WHEN** the player moves within pickup range of XP gems
@@ -84,6 +88,10 @@ The system SHALL support XP gem pickup and paused level-up choices, including el
 #### Scenario: Select upgrade
 - **WHEN** the player selects one upgrade choice
 - **THEN** the system applies that upgrade and resumes gameplay
+
+#### Scenario: Offer build-variety choices
+- **WHEN** the player reaches a level-up choice and additional secondary weapon or named passive upgrades are eligible
+- **THEN** the system can include those run-only build choices in the three upgrade cards while preserving existing primary weapon, evolution, recovery, and stat upgrade behavior
 
 ### Requirement: Pulse Cannon Progression and Evolution
 The system SHALL include Pulse Cannon upgrades, Energy Capacitor, and a Supernova Pulse evolution.

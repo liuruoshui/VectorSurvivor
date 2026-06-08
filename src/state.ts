@@ -1,4 +1,4 @@
-import type { GameState, OrbitBlade, Player, RunStats, Weapon } from './types';
+import type { GameState, NovaDrone, OrbitBlade, Player, RunPassives, RunStats, Weapon } from './types';
 import { loadMeta } from './persistence';
 
 export function createPlayer(width: number, height: number): Player {
@@ -11,6 +11,14 @@ export function createWeapon(): Weapon {
 
 export function createOrbitBlade(): OrbitBlade {
   return { owned: false, level: 0, angle: 0, hitCooldown: 0 };
+}
+
+export function createNovaDrone(): NovaDrone {
+  return { owned: false, level: 0, cooldown: 0, angle: 0, beamTimer: 0, beamX: 0, beamY: 0 };
+}
+
+export function createRunPassives(): RunPassives {
+  return { magnetMatrix: false, grazeReactor: false, shieldPlating: false };
 }
 
 export function createRunStats(): RunStats {
@@ -30,6 +38,8 @@ export function createGameState(width: number, height: number): GameState {
     player: createPlayer(width, height),
     weapon: createWeapon(),
     orbitBlade: createOrbitBlade(),
+    novaDrone: createNovaDrone(),
+    passives: createRunPassives(),
     run: createRunStats(),
     bullets: [],
     enemies: [],
@@ -42,6 +52,8 @@ export function resetRunState(state: GameState): void {
   Object.assign(state.player, createPlayer(state.width, state.height));
   Object.assign(state.weapon, createWeapon());
   Object.assign(state.orbitBlade, createOrbitBlade());
+  Object.assign(state.novaDrone, createNovaDrone());
+  Object.assign(state.passives, createRunPassives());
   state.run = createRunStats();
   state.bullets.length = 0;
   state.enemies.length = 0;

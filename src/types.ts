@@ -1,5 +1,5 @@
 export type GameMode = 'menu' | 'playing' | 'levelUp' | 'paused' | 'victory' | 'defeat';
-export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit' | 'repair';
+export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit' | 'nova' | 'magnet' | 'grazeReactor' | 'shield' | 'repair';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; evolved: boolean };
@@ -40,6 +40,22 @@ export type OrbitBlade = {
   hitCooldown: number;
 };
 
+export type NovaDrone = {
+  owned: boolean;
+  level: number;
+  cooldown: number;
+  angle: number;
+  beamTimer: number;
+  beamX: number;
+  beamY: number;
+};
+
+export type RunPassives = {
+  magnetMatrix: boolean;
+  grazeReactor: boolean;
+  shieldPlating: boolean;
+};
+
 export type RunStats = {
   time: number;
   score: number;
@@ -64,6 +80,8 @@ export type GameState = {
   player: Player;
   weapon: Weapon;
   orbitBlade: OrbitBlade;
+  novaDrone: NovaDrone;
+  passives: RunPassives;
   run: RunStats;
   bullets: Bullet[];
   enemies: Enemy[];

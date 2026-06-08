@@ -119,7 +119,14 @@ export function createUi(callbacks: UiCallbacks) {
 
 function weaponText(state: GameState): string {
   const primary = `${state.weapon.evolved ? 'Supernova Pulse' : 'Pulse Cannon'} Lv.${state.weapon.level}${state.weapon.capacitor ? ' + Capacitor' : ''}`;
-  return state.orbitBlade.owned ? `${primary} | Orbit Blade Lv.${state.orbitBlade.level}` : primary;
+  const secondary = [];
+  if (state.orbitBlade.owned) secondary.push(`Orbit Blade Lv.${state.orbitBlade.level}`);
+  if (state.novaDrone.owned) secondary.push(`Nova Drone Lv.${state.novaDrone.level}`);
+  const passives = [];
+  if (state.passives.magnetMatrix) passives.push('Magnet');
+  if (state.passives.grazeReactor) passives.push('Graze Reactor');
+  if (state.passives.shieldPlating) passives.push('Shield');
+  return [primary, ...secondary, passives.length > 0 ? `Passives: ${passives.join(', ')}` : ''].filter(Boolean).join(' | ');
 }
 
 function getEl(id: string): HTMLElement {

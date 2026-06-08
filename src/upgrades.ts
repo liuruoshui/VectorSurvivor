@@ -2,8 +2,9 @@ import { shuffle } from './math';
 import type { GameState, Upgrade } from './types';
 
 export function buildUpgradeOptions(state: GameState): Upgrade[] {
-  const { weapon, orbitBlade } = state;
+  const { player, weapon, orbitBlade } = state;
   const options: Upgrade[] = [];
+  const recovery = player.hp < player.maxHp * 0.5 ? { kind: 'repair' as const, title: 'Emergency Repair', description: 'Restore 30% of maximum HP.' } : undefined;
   if (!weapon.evolved && weapon.level >= 3 && weapon.capacitor) options.push({ kind: 'evolution', title: 'Supernova Pulse', description: 'Pulse shots explode on hit.' });
   if (weapon.level < 3) options.push({ kind: 'pulse', title: `Pulse Cannon Lv.${weapon.level + 1}`, description: 'Increase pulse damage and firing performance.' });
   if (!weapon.capacitor) options.push({ kind: 'capacitor', title: 'Energy Capacitor', description: 'Unlock Pulse Cannon evolution and boost explosions.' });
@@ -12,7 +13,7 @@ export function buildUpgradeOptions(state: GameState): Upgrade[] {
   options.push({ kind: 'damage', title: 'Attack +15%', description: 'Increase all player weapon damage.' });
   options.push({ kind: 'firerate', title: 'Fire Rate +12%', description: 'Shoot faster.' });
   options.push({ kind: 'speed', title: 'Speed +10%', description: 'Move faster and improve pickup radius.' });
-  return shuffle(options).slice(0, 3);
+  return recovery ? [recovery, ...shuffle(options).slice(0, 2)] : shuffle(options).slice(0, 3);
 }
 
 export function applyUpgradeEffect(state: GameState, upgrade: Upgrade): void {
@@ -29,5 +30,6 @@ export function applyUpgradeEffect(state: GameState, upgrade: Upgrade): void {
     player.speed *= 1.1;
     player.pickupRadius += 12;
   }
+  if (upgrade.kind === 'repair') player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.3);
   if (upgrade.kind === 'evolution') weapon.evolved = true;
 }

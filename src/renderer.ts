@@ -139,7 +139,9 @@ function renderOrbitBlade(ctx: CanvasRenderingContext2D, state: GameState): void
 }
 
 function renderGems(ctx: CanvasRenderingContext2D, state: GameState): void {
-  glow(ctx, '#44ff44', 8);
+  glow(ctx, '#7cff7c', 14);
+  ctx.strokeStyle = '#7cff7c';
+  ctx.lineWidth = 2;
   for (const gem of state.gems) if (gem.active) polygon(ctx, gem.x, gem.y, gem.radius, 4, state.run.time * 2);
   glow(ctx, 'transparent', 0);
 }

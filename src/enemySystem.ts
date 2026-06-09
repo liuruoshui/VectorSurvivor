@@ -8,7 +8,7 @@ export function updateSpawning(state: GameState, dt: number): void {
   state.spawnTimer -= dt;
   if (isPressureWarning(state.run.time)) {
     state.bossWarningTimer = Math.max(state.bossWarningTimer, 0.15);
-    state.warningText = 'VECTOR SURGE INCOMING';
+    state.warningKey = 'vectorSurge';
   }
   if (state.spawnTimer > 0) return;
   const pressure = isPressurePeak(state.run.time);

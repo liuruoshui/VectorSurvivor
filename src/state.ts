@@ -34,7 +34,7 @@ export function createGameState(width: number, height: number): GameState {
     spawnTimer: 0,
     bossSpawned: false,
     bossWarningTimer: 0,
-    warningText: '',
+    warningKey: '',
     meta: loadMeta(),
     player: createPlayer(width, height),
     weapon: createWeapon(),
@@ -63,5 +63,5 @@ export function resetRunState(state: GameState): void {
   state.spawnTimer = 0;
   state.bossSpawned = false;
   state.bossWarningTimer = 0;
-  state.warningText = '';
+  state.warningKey = '';
 }

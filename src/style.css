@@ -14,6 +14,8 @@ button:hover { background: rgba(0, 212, 255, 0.28); box-shadow: 0 0 18px rgba(0,
 .panel { min-width: min(720px, 92vw); padding: 28px; border: 1px solid rgba(128, 238, 255, 0.55); border-radius: 18px; background: rgba(5, 5, 16, 0.88); box-shadow: 0 0 48px rgba(0, 212, 255, 0.25), inset 0 0 28px rgba(0, 212, 255, 0.08); text-align: center; backdrop-filter: blur(10px); }
 .logo { font-size: clamp(38px, 7vw, 82px); font-weight: 900; color: #80eeff; text-shadow: 0 0 26px #00d4ff; letter-spacing: 0.08em; }
 .subtitle, .hint { color: #b8d7e4; }
+.language-picker { display: inline-flex; gap: 8px; align-items: center; justify-content: center; margin: 10px 0; color: #b8d7e4; font-size: 14px; }
+.language-picker select { border: 1px solid rgba(128, 238, 255, 0.55); border-radius: 8px; background: rgba(5, 5, 16, 0.88); color: #f4fbff; padding: 8px 10px; }
 .hud { position: fixed; left: 16px; right: 16px; top: 12px; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid rgba(128, 238, 255, 0.35); border-radius: 12px; background: rgba(5, 5, 16, 0.55); text-shadow: 0 0 10px #00d4ff; }
 .boss-warning { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 6; color: #ffd700; text-shadow: 0 0 20px #ffd700; font-size: 28px; font-weight: 900; letter-spacing: 0.12em; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }

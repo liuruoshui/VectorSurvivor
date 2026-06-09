@@ -54,7 +54,7 @@ The system SHALL compose level-up choices to improve build variety while preserv
 - **THEN** the system can still include generic damage, fire rate, or speed upgrades as selectable choices
 
 ### Requirement: Run Build Presentation
-The system SHALL present newly acquired run build choices through existing gameplay visuals and HUD/card UI, including readable graze-combo passive state when relevant.
+The system SHALL present newly acquired run build choices through existing gameplay visuals and localized HUD/card UI, including readable graze-combo passive state when relevant.
 
 #### Scenario: Render Nova Drone state
 - **WHEN** gameplay is active and the player owns Nova Drone
@@ -62,8 +62,12 @@ The system SHALL present newly acquired run build choices through existing gamep
 
 #### Scenario: Display run build state
 - **WHEN** the HUD displays weapon and build state during a run
-- **THEN** the system includes owned secondary weapons, relevant named passive state, and active graze-combo passive state in a concise form
+- **THEN** the system includes localized owned secondary weapon names, relevant named passive state, and active graze-combo passive state in a concise form
 
 #### Scenario: Describe upgrade effects
 - **WHEN** the system displays a Nova Drone or named passive upgrade card
-- **THEN** the card title and description communicate the upgrade effect clearly enough for the player to choose between builds, including the main Graze Reactor combo benefits when that card is offered
+- **THEN** the card title and description communicate the upgrade effect in the selected language clearly enough for the player to choose between builds, including the main Graze Reactor combo benefits when that card is offered
+
+#### Scenario: Preserve current upgrade draft on language change
+- **WHEN** the player changes language while the level-up overlay is showing upgrade choices
+- **THEN** the system updates the displayed upgrade titles and descriptions without replacing or rerolling the current three selectable upgrade choices

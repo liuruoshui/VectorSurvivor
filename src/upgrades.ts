@@ -3,24 +3,24 @@ import type { GameState, Upgrade } from './types';
 
 export function buildUpgradeOptions(state: GameState): Upgrade[] {
   const { player, weapon, orbitBlade, novaDrone, passives } = state;
-  const recovery = player.hp < player.maxHp * 0.5 ? { kind: 'repair' as const, title: 'Emergency Repair', description: 'Restore 30% of maximum HP.' } : undefined;
+  const recovery = player.hp < player.maxHp * 0.5 ? { kind: 'repair' as const } : undefined;
   const buildChoices: Upgrade[] = [];
   const genericChoices: Upgrade[] = [
-    { kind: 'damage', title: 'Attack +15%', description: 'Increase all player weapon damage.' },
-    { kind: 'firerate', title: 'Fire Rate +12%', description: 'Shoot faster.' },
-    { kind: 'speed', title: 'Speed +10%', description: 'Move faster and improve pickup radius.' },
+    { kind: 'damage' },
+    { kind: 'firerate' },
+    { kind: 'speed' },
   ];
 
-  if (!weapon.evolved && weapon.level >= 3 && weapon.capacitor) buildChoices.push({ kind: 'evolution', title: 'Supernova Pulse', description: 'Pulse shots explode on hit.' });
-  if (weapon.level < 3) buildChoices.push({ kind: 'pulse', title: `Pulse Cannon Lv.${weapon.level + 1}`, description: 'Increase pulse damage and firing performance.' });
-  if (!weapon.capacitor) buildChoices.push({ kind: 'capacitor', title: 'Energy Capacitor', description: 'Unlock Pulse Cannon evolution and boost explosions.' });
-  if (!orbitBlade.owned) buildChoices.push({ kind: 'orbit', title: 'Orbit Blade', description: 'Acquire rotating blades that damage enemies and block bullets.' });
-  else if (orbitBlade.level < 3) buildChoices.push({ kind: 'orbit', title: `Orbit Blade Lv.${orbitBlade.level + 1}`, description: 'Improve blade coverage, damage, and bullet blocking.' });
-  if (!novaDrone.owned) buildChoices.push({ kind: 'nova', title: 'Nova Drone', description: 'Acquire an autonomous drone that fires at nearby enemies.' });
-  else if (novaDrone.level < 3) buildChoices.push({ kind: 'nova', title: `Nova Drone Lv.${novaDrone.level + 1}`, description: 'Improve drone damage, cadence, and targeting.' });
-  if (!passives.magnetMatrix) buildChoices.push({ kind: 'magnet', title: 'Magnet Matrix', description: 'Greatly improve XP gem pickup range.' });
-  if (!passives.grazeReactor) buildChoices.push({ kind: 'grazeReactor', title: 'Graze Reactor', description: 'Graze combos last longer, reward every 2 grazes, and accelerate Pulse cooldown.' });
-  if (!passives.shieldPlating) buildChoices.push({ kind: 'shield', title: 'Shield Plating', description: 'Increase maximum HP and restore the added armor.' });
+  if (!weapon.evolved && weapon.level >= 3 && weapon.capacitor) buildChoices.push({ kind: 'evolution' });
+  if (weapon.level < 3) buildChoices.push({ kind: 'pulse', level: weapon.level + 1 });
+  if (!weapon.capacitor) buildChoices.push({ kind: 'capacitor' });
+  if (!orbitBlade.owned) buildChoices.push({ kind: 'orbit', owned: false });
+  else if (orbitBlade.level < 3) buildChoices.push({ kind: 'orbit', level: orbitBlade.level + 1, owned: true });
+  if (!novaDrone.owned) buildChoices.push({ kind: 'nova', owned: false });
+  else if (novaDrone.level < 3) buildChoices.push({ kind: 'nova', level: novaDrone.level + 1, owned: true });
+  if (!passives.magnetMatrix) buildChoices.push({ kind: 'magnet' });
+  if (!passives.grazeReactor) buildChoices.push({ kind: 'grazeReactor' });
+  if (!passives.shieldPlating) buildChoices.push({ kind: 'shield' });
 
   const choices = draftChoices(buildChoices, genericChoices, recovery);
   return choices.slice(0, 3);

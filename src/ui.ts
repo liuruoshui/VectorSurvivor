@@ -1,4 +1,5 @@
 import { RUN_DURATION } from './constants';
+import { LANGUAGES, getLanguage, languageMeta, setLanguage, t, type LanguageCode, type TranslationKey } from './i18n';
 import { formatTime } from './math';
 import type { GameMode, GameState, MetaStats, Upgrade } from './types';
 
@@ -12,12 +13,24 @@ export type UiCallbacks = {
 export type UiController = ReturnType<typeof createUi>;
 
 type UiElements = {
+  canvas: HTMLElement;
+  gameTitle: HTMLElement;
+  menuSubtitle: HTMLElement;
+  menuHint: HTMLElement;
+  menuLanguageLabel: HTMLElement;
+  pauseLanguageLabel: HTMLElement;
+  resultLanguageLabel: HTMLElement;
+  menuLanguage: HTMLSelectElement;
+  pauseLanguage: HTMLSelectElement;
+  resultLanguage: HTMLSelectElement;
   menu: HTMLElement;
   menuStats: HTMLElement;
   hud: HTMLElement;
   levelUp: HTMLElement;
+  levelUpTitle: HTMLElement;
   upgradeOptions: HTMLElement;
   pause: HTMLElement;
+  pauseTitle: HTMLElement;
   result: HTMLElement;
   resultTitle: HTMLElement;
   resultStats: HTMLElement;
@@ -26,6 +39,11 @@ type UiElements = {
   resumeButton: HTMLElement;
   againButton: HTMLElement;
   menuButton: HTMLElement;
+  hudTimeLabel: HTMLElement;
+  hudHpLabel: HTMLElement;
+  hudLevelLabel: HTMLElement;
+  hudScoreLabel: HTMLElement;
+  hudGrazeLabel: HTMLElement;
   hudTime: HTMLElement;
   hudHp: HTMLElement;
   hudLevel: HTMLElement;
@@ -38,12 +56,24 @@ type UiElements = {
 
 export function createUi(callbacks: UiCallbacks) {
   const elements: UiElements = {
+    canvas: getEl('game-canvas'),
+    gameTitle: getEl('game-title'),
+    menuSubtitle: getEl('menu-subtitle'),
+    menuHint: getEl('menu-hint'),
+    menuLanguageLabel: getEl('menu-language-label'),
+    pauseLanguageLabel: getEl('pause-language-label'),
+    resultLanguageLabel: getEl('result-language-label'),
+    menuLanguage: getSelect('menu-language'),
+    pauseLanguage: getSelect('pause-language'),
+    resultLanguage: getSelect('result-language'),
     menu: getEl('menu'),
     menuStats: getEl('menu-stats'),
     hud: getEl('hud'),
     levelUp: getEl('level-up'),
+    levelUpTitle: getEl('level-up-title'),
     upgradeOptions: getEl('upgrade-options'),
     pause: getEl('pause'),
+    pauseTitle: getEl('pause-title'),
     result: getEl('result'),
     resultTitle: getEl('result-title'),
     resultStats: getEl('result-stats'),
@@ -52,6 +82,11 @@ export function createUi(callbacks: UiCallbacks) {
     resumeButton: getEl('resume-button'),
     againButton: getEl('again-button'),
     menuButton: getEl('menu-button'),
+    hudTimeLabel: getEl('hud-time-label'),
+    hudHpLabel: getEl('hud-hp-label'),
+    hudLevelLabel: getEl('hud-level-label'),
+    hudScoreLabel: getEl('hud-score-label'),
+    hudGrazeLabel: getEl('hud-graze-label'),
     hudTime: getEl('hud-time'),
     hudHp: getEl('hud-hp'),
     hudLevel: getEl('hud-level'),
@@ -62,90 +97,195 @@ export function createUi(callbacks: UiCallbacks) {
     hudWeapon: getEl('hud-weapon'),
   };
 
+  let currentMode: GameMode = 'menu';
+  let latestMeta: MetaStats | undefined;
+  let latestUpgrades: Upgrade[] = [];
+  let latestUpgradeSelect: ((upgrade: Upgrade) => void) | undefined;
+  let latestResult: { state: GameState; outcome: 'victory' | 'defeat' } | undefined;
+  let latestHudState: GameState | undefined;
+
   elements.startButton.addEventListener('click', callbacks.start);
   elements.resumeButton.addEventListener('click', callbacks.resume);
   elements.againButton.addEventListener('click', callbacks.again);
   elements.menuButton.addEventListener('click', callbacks.menu);
 
+  setupLanguageSelectors(elements, refreshLocalizedText);
+  refreshLocalizedText();
+
   return {
     setMode(mode: GameMode) {
+      currentMode = mode;
       elements.menu.classList.toggle('hidden', mode !== 'menu');
       elements.hud.classList.toggle('hidden', mode === 'menu');
       elements.levelUp.classList.toggle('hidden', mode !== 'levelUp');
       elements.pause.classList.toggle('hidden', mode !== 'paused');
       elements.result.classList.toggle('hidden', mode !== 'victory' && mode !== 'defeat');
+      refreshLocalizedText();
     },
     showMenuStats(meta: MetaStats) {
-      elements.menuStats.innerHTML = statsHtml([
-        ['Runs', meta.runs],
-        ['Victories', meta.victories],
-        ['Best Score', meta.bestScore],
-        ['Vector Core', meta.vectorCore],
-      ]);
+      latestMeta = meta;
+      renderMenuStats();
     },
     showUpgradeOptions(upgrades: Upgrade[], onSelect: (upgrade: Upgrade) => void) {
-      elements.upgradeOptions.innerHTML = '';
-      for (const upgrade of upgrades) {
-        const card = document.createElement('button');
-        card.className = 'card';
-        card.innerHTML = `<h2>${upgrade.title}</h2><p>${upgrade.description}</p>`;
-        card.addEventListener('click', () => onSelect(upgrade));
-        elements.upgradeOptions.append(card);
-      }
+      latestUpgrades = upgrades;
+      latestUpgradeSelect = onSelect;
+      renderUpgradeOptions();
     },
     showResult(state: GameState, outcome: 'victory' | 'defeat') {
-      elements.resultTitle.textContent = outcome === 'victory' ? 'Victory' : 'Defeat';
-      elements.resultStats.innerHTML = statsHtml([
-        ['Time', formatTime(state.run.time)],
-        ['Score', state.run.score],
-        ['Level', state.run.level],
-        ['Kills', state.run.kills],
-        ['Graze', state.run.graze],
-        ['Boss Defeated', state.run.bossDefeated ? 'Yes' : 'No'],
-        ['Vector Core', `+${state.run.vectorCoreEarned}`],
-        ['Best Score', state.meta.bestScore],
-      ]);
+      latestResult = { state, outcome };
+      renderResult();
     },
     updateHud(state: GameState) {
-      elements.hudTime.textContent = formatTime(Math.max(0, RUN_DURATION - state.run.time));
-      elements.hudHp.textContent = `${Math.ceil(state.player.hp)}/${state.player.maxHp}`;
-      elements.hudLevel.textContent = String(state.run.level);
-      elements.hudXp.textContent = `${Math.floor(state.run.xp)}/${state.run.nextXp}`;
-      elements.hudScore.textContent = String(Math.floor(state.run.score));
-      elements.hudGraze.textContent = String(state.run.graze);
-      const combo = state.run.grazeCombo;
-      if (combo > 1 && state.run.grazeComboTimer > 0) {
-        elements.hudCombo.style.display = 'inline';
-        const rewardStep = state.passives.grazeReactor ? 2 : 3;
-        const nextReward = (Math.floor(combo / rewardStep) + 1) * rewardStep;
-        const flash = state.run.grazeComboFlashTimer > 0 && state.run.grazeComboFlashTimer % 0.25 < 0.12;
-        const comboColor = state.passives.grazeReactor ? (flash ? '#44ffdd' : '#22ccaa') : (flash ? '#ffd700' : '#ffaa00');
-        elements.hudCombo.innerHTML = `Combo <strong style="color:${comboColor}">${combo}</strong> <span style="font-size:0.7em">→${nextReward}</span>`;
-      } else {
-        elements.hudCombo.style.display = 'none';
-      }
-      elements.hudWeapon.textContent = weaponText(state);
-      elements.bossWarning.textContent = state.warningText;
-      elements.bossWarning.classList.toggle('hidden', state.bossWarningTimer <= 0);
+      latestHudState = state;
+      renderHud(state);
     },
   };
+
+  function refreshLocalizedText(): void {
+    const meta = languageMeta(getLanguage());
+    document.documentElement.lang = meta.htmlLang;
+    document.title = t('document.title');
+    elements.canvas.setAttribute('aria-label', t('document.canvasLabel'));
+
+    elements.gameTitle.textContent = t('game.title');
+    elements.menuSubtitle.textContent = t('menu.subtitle');
+    elements.menuHint.textContent = t('menu.hint');
+    elements.menuLanguageLabel.textContent = t('language.label');
+    elements.pauseLanguageLabel.textContent = t('language.label');
+    elements.resultLanguageLabel.textContent = t('language.label');
+    elements.startButton.textContent = t('menu.start');
+    elements.levelUpTitle.textContent = t('levelUp.title');
+    elements.pauseTitle.textContent = t('pause.title');
+    elements.resumeButton.textContent = t('pause.resume');
+    elements.againButton.textContent = t('result.again');
+    elements.menuButton.textContent = t('result.menu');
+    elements.hudTimeLabel.textContent = t('hud.time');
+    elements.hudHpLabel.textContent = t('hud.hp');
+    elements.hudLevelLabel.textContent = t('hud.level');
+    elements.hudScoreLabel.textContent = t('hud.score');
+    elements.hudGrazeLabel.textContent = t('hud.graze');
+
+    syncLanguageSelectors(elements);
+    if (latestMeta) renderMenuStats();
+    if (latestUpgrades.length > 0 && latestUpgradeSelect) renderUpgradeOptions();
+    if (latestResult) renderResult();
+    if (latestHudState && currentMode !== 'menu') renderHud(latestHudState);
+  }
+
+  function renderMenuStats(): void {
+    if (!latestMeta) return;
+    elements.menuStats.innerHTML = statsHtml([
+      [t('stat.runs'), latestMeta.runs],
+      [t('stat.victories'), latestMeta.victories],
+      [t('stat.bestScore'), latestMeta.bestScore],
+      [t('stat.vectorCore'), latestMeta.vectorCore],
+    ]);
+  }
+
+  function renderUpgradeOptions(): void {
+    if (!latestUpgradeSelect) return;
+    elements.upgradeOptions.innerHTML = '';
+    for (const upgrade of latestUpgrades) {
+      const card = document.createElement('button');
+      const text = upgradeText(upgrade);
+      card.className = 'card';
+      card.innerHTML = `<h2>${text.title}</h2><p>${text.description}</p>`;
+      card.addEventListener('click', () => latestUpgradeSelect?.(upgrade));
+      elements.upgradeOptions.append(card);
+    }
+  }
+
+  function renderResult(): void {
+    if (!latestResult) return;
+    const { state, outcome } = latestResult;
+    elements.resultTitle.textContent = outcome === 'victory' ? t('result.victory') : t('result.defeat');
+    elements.resultStats.innerHTML = statsHtml([
+      [t('stat.time'), formatTime(state.run.time)],
+      [t('stat.score'), state.run.score],
+      [t('stat.level'), state.run.level],
+      [t('stat.kills'), state.run.kills],
+      [t('stat.graze'), state.run.graze],
+      [t('stat.bossDefeated'), state.run.bossDefeated ? t('common.yes') : t('common.no')],
+      [t('stat.vectorCore'), `+${state.run.vectorCoreEarned}`],
+      [t('stat.bestScore'), state.meta.bestScore],
+    ]);
+  }
+
+  function renderHud(state: GameState): void {
+    elements.hudTime.textContent = formatTime(Math.max(0, RUN_DURATION - state.run.time));
+    elements.hudHp.textContent = `${Math.ceil(state.player.hp)}/${state.player.maxHp}`;
+    elements.hudLevel.textContent = String(state.run.level);
+    elements.hudXp.textContent = `${Math.floor(state.run.xp)}/${state.run.nextXp}`;
+    elements.hudScore.textContent = String(Math.floor(state.run.score));
+    elements.hudGraze.textContent = String(state.run.graze);
+    const combo = state.run.grazeCombo;
+    if (combo > 1 && state.run.grazeComboTimer > 0) {
+      elements.hudCombo.style.display = 'inline';
+      const rewardStep = state.passives.grazeReactor ? 2 : 3;
+      const nextReward = (Math.floor(combo / rewardStep) + 1) * rewardStep;
+      const flash = state.run.grazeComboFlashTimer > 0 && state.run.grazeComboFlashTimer % 0.25 < 0.12;
+      const comboColor = state.passives.grazeReactor ? (flash ? '#44ffdd' : '#22ccaa') : (flash ? '#ffd700' : '#ffaa00');
+      elements.hudCombo.innerHTML = `<strong style="color:${comboColor}">${t('hud.combo', { combo, nextReward })}</strong>`;
+    } else {
+      elements.hudCombo.style.display = 'none';
+    }
+    elements.hudWeapon.textContent = weaponText(state);
+    elements.bossWarning.textContent = state.warningKey ? t(`warning.${state.warningKey}` as TranslationKey) : '';
+    elements.bossWarning.classList.toggle('hidden', state.bossWarningTimer <= 0 || !state.warningKey);
+  }
+}
+
+function setupLanguageSelectors(elements: UiElements, onChange: () => void): void {
+  for (const select of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) {
+    select.innerHTML = '';
+    for (const language of LANGUAGES) {
+      const option = document.createElement('option');
+      option.value = language.code;
+      option.textContent = language.label;
+      select.append(option);
+    }
+    select.addEventListener('change', () => {
+      setLanguage(select.value as LanguageCode);
+      onChange();
+    });
+  }
+  syncLanguageSelectors(elements);
+}
+
+function syncLanguageSelectors(elements: UiElements): void {
+  for (const select of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) select.value = getLanguage();
+}
+
+function upgradeText(upgrade: Upgrade): { title: string; description: string } {
+  if (upgrade.kind === 'pulse') return { title: t('weapon.pulseCannon', { level: upgrade.level ?? 1 }), description: t('upgrade.pulse.description') };
+  if (upgrade.kind === 'orbit') return { title: upgrade.owned ? t('weapon.orbitBlade', { level: upgrade.level ?? 1 }) : t('upgrade.orbit.title'), description: t(upgrade.owned ? 'upgrade.orbit.description.upgrade' : 'upgrade.orbit.description.acquire') };
+  if (upgrade.kind === 'nova') return { title: upgrade.owned ? t('weapon.novaDrone', { level: upgrade.level ?? 1 }) : t('upgrade.nova.title'), description: t(upgrade.owned ? 'upgrade.nova.description.upgrade' : 'upgrade.nova.description.acquire') };
+  const titleKey = `upgrade.${upgrade.kind}.title` as TranslationKey;
+  const descriptionKey = `upgrade.${upgrade.kind}.description` as TranslationKey;
+  return { title: t(titleKey), description: t(descriptionKey) };
 }
 
 function weaponText(state: GameState): string {
-  const primary = `${state.weapon.evolved ? 'Supernova Pulse' : 'Pulse Cannon'} Lv.${state.weapon.level}${state.weapon.capacitor ? ' + Capacitor' : ''}`;
+  const primary = `${t(state.weapon.evolved ? 'weapon.supernovaPulse' : 'weapon.pulseCannon', { level: state.weapon.level })}${state.weapon.capacitor ? t('weapon.capacitorSuffix') : ''}`;
   const secondary = [];
-  if (state.orbitBlade.owned) secondary.push(`Orbit Blade Lv.${state.orbitBlade.level}`);
-  if (state.novaDrone.owned) secondary.push(`Nova Drone Lv.${state.novaDrone.level}`);
+  if (state.orbitBlade.owned) secondary.push(t('weapon.orbitBlade', { level: state.orbitBlade.level }));
+  if (state.novaDrone.owned) secondary.push(t('weapon.novaDrone', { level: state.novaDrone.level }));
   const passives = [];
-  if (state.passives.magnetMatrix) passives.push('Magnet');
-  if (state.passives.grazeReactor) passives.push('Graze Reactor: Combo+');
-  if (state.passives.shieldPlating) passives.push('Shield');
-  return [primary, ...secondary, passives.length > 0 ? `Passives: ${passives.join(', ')}` : ''].filter(Boolean).join(' | ');
+  if (state.passives.magnetMatrix) passives.push(t('passive.magnet'));
+  if (state.passives.grazeReactor) passives.push(t('passive.grazeReactor'));
+  if (state.passives.shieldPlating) passives.push(t('passive.shield'));
+  return [primary, ...secondary, passives.length > 0 ? t('hud.passives', { passives: passives.join(', ') }) : ''].filter(Boolean).join(' | ');
 }
 
 function getEl(id: string): HTMLElement {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing element #${id}`);
+  return el;
+}
+
+function getSelect(id: string): HTMLSelectElement {
+  const el = getEl(id);
+  if (!(el instanceof HTMLSelectElement)) throw new Error(`Missing select #${id}`);
   return el;
 }
 

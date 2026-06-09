@@ -5,7 +5,7 @@ import { spawnEnemy } from './enemySystem';
 export function spawnBoss(state: GameState): void {
   state.bossSpawned = true;
   state.bossWarningTimer = 4;
-  state.warningText = 'CORE MATRIX LITE INBOUND';
+  state.warningKey = 'bossInbound';
   spawnEnemy(state, 'boss');
 }
 
@@ -15,7 +15,7 @@ export function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
   enemy.y = 120 + Math.sin(state.run.time * 1.1) * 30;
   if (enemy.patternTimer <= 0.6 && enemy.patternTimer > 0.45) {
     state.bossWarningTimer = Math.max(state.bossWarningTimer, 0.4);
-    state.warningText = (enemy.pattern + 1) % 3 === 2 ? 'CORE MATRIX OVERCHARGE' : 'CORE MATRIX FIRING';
+    state.warningKey = (enemy.pattern + 1) % 3 === 2 ? 'bossOvercharge' : 'bossFiring';
   }
   if (enemy.patternTimer > 0) return;
   enemy.pattern = (enemy.pattern + 1) % 3;
@@ -32,7 +32,7 @@ export function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
     }
   } else {
     state.bossWarningTimer = Math.max(state.bossWarningTimer, 0.8);
-    state.warningText = 'CORE MATRIX OVERCHARGE';
+    state.warningKey = 'bossOvercharge';
     for (let ring = 0; ring < 2; ring += 1) {
       for (let i = 0; i < 16; i += 1) {
         const angle = (Math.PI * 2 * i) / 16 + state.run.time * 0.8 + ring * 0.12;

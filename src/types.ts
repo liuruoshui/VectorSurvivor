@@ -1,5 +1,6 @@
 export type GameMode = 'menu' | 'playing' | 'levelUp' | 'paused' | 'victory' | 'defeat';
 export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit' | 'nova' | 'magnet' | 'grazeReactor' | 'shield' | 'repair';
+export type WarningKey = 'bossInbound' | 'bossFiring' | 'bossOvercharge' | 'vectorSurge';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; grazeInside: boolean; evolved: boolean };
@@ -7,7 +8,7 @@ export type EnemyKind = 'shard' | 'sniper' | 'spreader' | 'boss';
 export type Enemy = Entity & { kind: EnemyKind; hp: number; maxHp: number; shootTimer: number; contactDamage: number; score: number; xp: number; boss: boolean; patternTimer: number; pattern: number };
 export type Gem = Entity & { xp: number };
 export type Particle = Entity & { life: number; maxLife: number; color: string };
-export type Upgrade = { kind: UpgradeKind; title: string; description: string };
+export type Upgrade = { kind: UpgradeKind; level?: number; owned?: boolean };
 export type MetaStats = { runs: number; victories: number; bestScore: number; vectorCore: number };
 
 export type Player = {
@@ -81,7 +82,7 @@ export type GameState = {
   spawnTimer: number;
   bossSpawned: boolean;
   bossWarningTimer: number;
-  warningText: string;
+  warningKey: WarningKey | '';
   meta: MetaStats;
   player: Player;
   weapon: Weapon;

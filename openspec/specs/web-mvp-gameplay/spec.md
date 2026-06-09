@@ -1,15 +1,19 @@
 ## Requirements
 
 ### Requirement: Browser MVP Application
-The system SHALL provide a desktop browser-playable web MVP for Vector Survivor.
+The system SHALL provide a desktop browser-playable web MVP for Vector Survivor with player-facing application metadata displayed in the selected supported language.
 
 #### Scenario: Start from main menu
 - **WHEN** the player opens the web application
-- **THEN** the system displays a main menu with an option to start a run
+- **THEN** the system displays a main menu with an option to start a run and all menu text in the active language
 
 #### Scenario: Start a run
 - **WHEN** the player starts a run from the main menu
 - **THEN** the system enters gameplay with a 120-second survival timer, the Sigma ship, and the Pulse Cannon equipped
+
+#### Scenario: Display localized document metadata
+- **WHEN** the application initializes or the active language changes
+- **THEN** the document language, page title, and canvas accessibility label match the selected language
 
 ### Requirement: PC Keyboard and Mouse Controls
 The system SHALL support PC-first keyboard and mouse controls for movement, aiming, and shooting.
@@ -30,19 +34,27 @@ The system SHALL render the gameplay field with Canvas2D using neon vector-style
 - **THEN** the system renders the arena grid, player ship, player bullets, enemies, enemy bullets, bright XP gems, boss, owned secondary weapon visuals, named passive visual effects where applicable, and basic particle feedback on the canvas
 
 ### Requirement: HTML Overlay UI
-The system SHALL use HTML and CSS overlays for non-gameplay-canvas interface elements, including clear presentation of expanded run build choices.
+The system SHALL use HTML and CSS overlays for non-gameplay-canvas interface elements, including clear presentation of expanded run build choices, and SHALL display all overlay text in the selected supported language.
 
 #### Scenario: Display HUD
 - **WHEN** a run is active
-- **THEN** the system displays time, HP, level, XP progress, score, graze count, primary and owned secondary weapon state, relevant named passive state, and boss warning when relevant
+- **THEN** the system displays localized labels for time, HP, level, XP progress, score, graze count, primary and owned secondary weapon state, relevant named passive state, and boss warning when relevant
 
 #### Scenario: Display modal states
 - **WHEN** the player levels up or the run ends
-- **THEN** the system displays the level-up choices or result screen as an HTML overlay while gameplay simulation is paused
+- **THEN** the system displays the localized level-up choices or localized result screen as an HTML overlay while gameplay simulation is paused
 
 #### Scenario: Display expanded upgrade cards
 - **WHEN** the level-up overlay presents a Nova Drone or named passive choice
-- **THEN** the card displays a readable title and concise effect description consistent with existing upgrade cards
+- **THEN** the card displays a localized readable title and concise effect description consistent with existing upgrade cards
+
+#### Scenario: Display language selectors on overlays
+- **WHEN** the main menu, pause overlay, or result overlay is visible
+- **THEN** the system displays a language selector on that overlay with the current language selected
+
+#### Scenario: Refresh visible overlay after language change
+- **WHEN** the player changes language from any visible language selector
+- **THEN** currently visible HUD, menu, pause, level-up, result, and warning text refreshes to the selected language without resetting gameplay state
 
 ### Requirement: Enemy Combat Loop
 The system SHALL spawn enemies that pressure the player through time-directed movement and bullet-pattern variety.
@@ -116,11 +128,11 @@ The system SHALL count near-misses between enemy bullets and the player hitbox a
 - **THEN** the system increments the graze count and awards graze score for that bullet once
 
 ### Requirement: Lightweight Boss Segment
-The system SHALL introduce a lightweight boss pressure segment near the end of the run with readable attack peaks and recovery windows.
+The system SHALL introduce a lightweight boss pressure segment near the end of the run with readable localized attack peaks and recovery windows.
 
 #### Scenario: Boss appears
 - **WHEN** the run timer reaches 90 seconds
-- **THEN** the system spawns Core Matrix Lite and displays a boss-specific warning or boss HUD state
+- **THEN** the system spawns Core Matrix Lite and displays a localized boss-specific warning or boss HUD state
 
 #### Scenario: Boss attacks
 - **WHEN** Core Matrix Lite is active
@@ -128,7 +140,7 @@ The system SHALL introduce a lightweight boss pressure segment near the end of t
 
 #### Scenario: Boss pressure peak warning
 - **WHEN** Core Matrix Lite is about to begin a stronger pressure pattern
-- **THEN** the system provides a readable boss-pattern warning or telegraph before the pattern becomes dangerous
+- **THEN** the system provides a localized readable boss-pattern warning or telegraph before the pattern becomes dangerous
 
 #### Scenario: Boss recovery window
 - **WHEN** Core Matrix Lite finishes a stronger pressure pattern
@@ -146,7 +158,7 @@ The system SHALL treat surviving the full MVP duration as victory.
 - **THEN** the system ends the run in victory and displays the result screen
 
 ### Requirement: Local MVP Persistence
-The system SHALL persist minimal meta progress in browser localStorage.
+The system SHALL persist minimal meta progress in browser localStorage and SHALL persist language preference without corrupting or replacing meta progress.
 
 #### Scenario: Save run results
 - **WHEN** a run ends in victory or defeat
@@ -155,3 +167,7 @@ The system SHALL persist minimal meta progress in browser localStorage.
 #### Scenario: Load saved stats
 - **WHEN** the player returns to the main menu after opening the web application
 - **THEN** the system displays or has access to the previously saved MVP statistics
+
+#### Scenario: Save language preference separately
+- **WHEN** the player changes the selected language
+- **THEN** the system saves the language preference without changing runs played, victories, best score, or Vector Core earned

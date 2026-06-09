@@ -1,6 +1,8 @@
 export type GameMode = 'menu' | 'playing' | 'levelUp' | 'paused' | 'victory' | 'defeat';
 export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate' | 'evolution' | 'orbit' | 'nova' | 'magnet' | 'grazeReactor' | 'shield' | 'repair';
 export type WarningKey = 'bossInbound' | 'bossFiring' | 'bossOvercharge' | 'vectorSurge';
+export type ShipId = 'sigma' | 'aegis' | 'comet';
+export type SecondaryWeaponId = 'orbit' | 'nova';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; grazeInside: boolean; evolved: boolean };
@@ -9,7 +11,7 @@ export type Enemy = Entity & { kind: EnemyKind; hp: number; maxHp: number; shoot
 export type Gem = Entity & { xp: number };
 export type Particle = Entity & { life: number; maxLife: number; color: string };
 export type Upgrade = { kind: UpgradeKind; level?: number; owned?: boolean };
-export type MetaStats = { runs: number; victories: number; bestScore: number; vectorCore: number };
+export type MetaStats = { version: number; runs: number; victories: number; bestScore: number; vectorCore: number; selectedShip: ShipId; unlockedShips: ShipId[]; unlockedSecondaries: SecondaryWeaponId[] };
 
 export type Player = {
   x: number;

@@ -39,12 +39,29 @@ function renderPlayer(ctx: CanvasRenderingContext2D, state: GameState, input: In
   const { player } = state;
   player.aimAngle = Math.atan2(input.mouse.y - player.y, input.mouse.x - player.x);
   renderGrazeZone(ctx, state);
+  const shipId = state.meta.selectedShip;
+  const color = shipId === 'aegis' ? '#44aaff' : shipId === 'comet' ? '#ff6644' : '#00d4ff';
+  const invulnColor = '#ffffff';
   ctx.save();
   ctx.translate(player.x, player.y);
   ctx.rotate(player.aimAngle);
-  glow(ctx, '#00d4ff', 16);
-  ctx.strokeStyle = player.invuln > 0 ? '#ffffff' : '#00d4ff';
-  ctx.lineWidth = 2;
+  glow(ctx, color, 16);
+  ctx.strokeStyle = player.invuln > 0 ? invulnColor : color;
+  ctx.lineWidth = shipId === 'aegis' ? 3 : 2;
+  if (shipId === 'aegis') {
+    renderShipAegis(ctx);
+  } else if (shipId === 'comet') {
+    renderShipComet(ctx);
+  } else {
+    renderShipSigma(ctx);
+  }
+  ctx.restore();
+  glow(ctx, invulnColor, 10);
+  circle(ctx, player.x, player.y, player.hitRadius, invulnColor);
+  glow(ctx, 'transparent', 0);
+}
+
+function renderShipSigma(ctx: CanvasRenderingContext2D): void {
   ctx.beginPath();
   ctx.moveTo(20, 0);
   ctx.lineTo(-12, -13);
@@ -52,10 +69,37 @@ function renderPlayer(ctx: CanvasRenderingContext2D, state: GameState, input: In
   ctx.lineTo(-12, 13);
   ctx.closePath();
   ctx.stroke();
-  ctx.restore();
-  glow(ctx, '#ffffff', 10);
-  circle(ctx, player.x, player.y, player.hitRadius, '#ffffff');
-  glow(ctx, 'transparent', 0);
+}
+
+function renderShipAegis(ctx: CanvasRenderingContext2D): void {
+  ctx.beginPath();
+  ctx.moveTo(18, 0);
+  ctx.lineTo(8, -10);
+  ctx.lineTo(-4, -16);
+  ctx.lineTo(-14, -16);
+  ctx.lineTo(-10, -6);
+  ctx.lineTo(-10, 6);
+  ctx.lineTo(-14, 16);
+  ctx.lineTo(-4, 16);
+  ctx.lineTo(8, 10);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-6, -10);
+  ctx.lineTo(-6, 10);
+  ctx.stroke();
+}
+
+function renderShipComet(ctx: CanvasRenderingContext2D): void {
+  ctx.beginPath();
+  ctx.moveTo(24, 0);
+  ctx.lineTo(-6, -8);
+  ctx.lineTo(-16, -4);
+  ctx.lineTo(-10, 0);
+  ctx.lineTo(-16, 4);
+  ctx.lineTo(-6, 8);
+  ctx.closePath();
+  ctx.stroke();
 }
 
 function renderGrazeZone(ctx: CanvasRenderingContext2D, state: GameState): void {

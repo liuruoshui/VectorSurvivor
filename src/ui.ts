@@ -1,7 +1,9 @@
 import { RUN_DURATION } from './constants';
 import { LANGUAGES, getLanguage, languageMeta, setLanguage, t, type TranslationKey } from './i18n';
 import { formatTime } from './math';
-import type { GameMode, GameState, MetaStats, Upgrade } from './types';
+import { SECONDARY_UNLOCKS, SHIPS, SECONDARY_WEAPON_IDS, SHIP_IDS, canAfford, isSecondaryUnlocked, isShipUnlocked, selectShip, unlockSecondary, unlockShip } from './metaProgression';
+import { saveMeta } from './persistence';
+import type { GameMode, GameState, MetaStats, SecondaryWeaponId, ShipId, Upgrade } from './types';
 
 export type UiCallbacks = {
   start: () => void;
@@ -25,6 +27,12 @@ type UiElements = {
   resultLanguage: HTMLElement;
   menu: HTMLElement;
   menuStats: HTMLElement;
+  metaTitle: HTMLElement;
+  metaCore: HTMLElement;
+  metaShipsTitle: HTMLElement;
+  metaShips: HTMLElement;
+  metaSecondariesTitle: HTMLElement;
+  metaSecondaries: HTMLElement;
   hud: HTMLElement;
   levelUp: HTMLElement;
   levelUpTitle: HTMLElement;
@@ -68,6 +76,12 @@ export function createUi(callbacks: UiCallbacks) {
     resultLanguage: getEl('result-language'),
     menu: getEl('menu'),
     menuStats: getEl('menu-stats'),
+    metaTitle: getEl('meta-title'),
+    metaCore: getEl('meta-core'),
+    metaShipsTitle: getEl('meta-ships-title'),
+    metaShips: getEl('meta-ships'),
+    metaSecondariesTitle: getEl('meta-secondaries-title'),
+    metaSecondaries: getEl('meta-secondaries'),
     hud: getEl('hud'),
     levelUp: getEl('level-up'),
     levelUpTitle: getEl('level-up-title'),
@@ -125,6 +139,7 @@ export function createUi(callbacks: UiCallbacks) {
     showMenuStats(meta: MetaStats) {
       latestMeta = meta;
       renderMenuStats();
+      renderMetaPanel();
     },
     showUpgradeOptions(upgrades: Upgrade[], onSelect: (upgrade: Upgrade) => void) {
       latestUpgrades = upgrades;
@@ -164,9 +179,15 @@ export function createUi(callbacks: UiCallbacks) {
     elements.hudLevelLabel.textContent = t('hud.level');
     elements.hudScoreLabel.textContent = t('hud.score');
     elements.hudGrazeLabel.textContent = t('hud.graze');
+    elements.metaTitle.textContent = t('meta.title');
+    elements.metaShipsTitle.textContent = t('meta.ships');
+    elements.metaSecondariesTitle.textContent = t('meta.secondaries');
 
     syncLanguageSelectors(elements);
-    if (latestMeta) renderMenuStats();
+    if (latestMeta) {
+      renderMenuStats();
+      renderMetaPanel();
+    }
     if (latestUpgrades.length > 0 && latestUpgradeSelect) renderUpgradeOptions();
     if (latestResult) renderResult();
     if (latestHudState && currentMode !== 'menu') renderHud(latestHudState);
@@ -180,6 +201,71 @@ export function createUi(callbacks: UiCallbacks) {
       [t('stat.bestScore'), latestMeta.bestScore],
       [t('stat.vectorCore'), latestMeta.vectorCore],
     ]);
+  }
+
+  function renderMetaPanel(): void {
+    if (!latestMeta) return;
+    elements.metaCore.textContent = `${t('stat.vectorCore')}: ${latestMeta.vectorCore}`;
+    renderShipCards();
+    renderSecondaryCards();
+  }
+
+  function renderShipCards(): void {
+    if (!latestMeta) return;
+    elements.metaShips.innerHTML = '';
+    for (const shipId of SHIP_IDS) {
+      const ship = SHIPS[shipId];
+      const unlocked = isShipUnlocked(latestMeta, shipId);
+      const selected = latestMeta.selectedShip === shipId;
+      const affordable = canAfford(latestMeta, ship.cost);
+      const card = document.createElement('div');
+      card.className = `meta-card${selected ? ' selected' : ''}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.disabled = selected || (!unlocked && !affordable);
+      button.textContent = selected ? t('meta.selected') : unlocked ? t('meta.select') : affordable ? `${t('meta.unlock')} ${ship.cost}` : t('meta.notEnough');
+      button.addEventListener('click', () => handleShipAction(shipId));
+      card.innerHTML = `<h4>${t(ship.nameKey as TranslationKey)}</h4><p>${t(ship.descriptionKey as TranslationKey)}</p><div class="meta-stats">${t('meta.hp')}: ${ship.maxHp} · ${t('meta.speed')}: ${ship.speed}</div><div class="meta-status">${unlocked ? t('meta.unlocked') : `${t('meta.locked')} · ${t('meta.cost')}: ${ship.cost}`}</div>`;
+      card.append(button);
+      elements.metaShips.append(card);
+    }
+  }
+
+  function renderSecondaryCards(): void {
+    if (!latestMeta) return;
+    elements.metaSecondaries.innerHTML = '';
+    for (const secondaryId of SECONDARY_WEAPON_IDS) {
+      const secondary = SECONDARY_UNLOCKS[secondaryId];
+      const unlocked = isSecondaryUnlocked(latestMeta, secondaryId);
+      const affordable = canAfford(latestMeta, secondary.cost);
+      const card = document.createElement('div');
+      card.className = 'meta-card';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.disabled = unlocked || !affordable;
+      button.textContent = unlocked ? t('meta.unlocked') : affordable ? `${t('meta.unlock')} ${secondary.cost}` : t('meta.notEnough');
+      button.addEventListener('click', () => handleSecondaryUnlock(secondaryId));
+      card.innerHTML = `<h4>${t(secondary.nameKey as TranslationKey)}</h4><p>${t(secondary.descriptionKey as TranslationKey)}</p><div class="meta-status">${unlocked ? t('meta.unlocked') : `${t('meta.locked')} · ${t('meta.cost')}: ${secondary.cost}`}</div>`;
+      card.append(button);
+      elements.metaSecondaries.append(card);
+    }
+  }
+
+  function handleShipAction(shipId: ShipId): void {
+    if (!latestMeta) return;
+    if (!isShipUnlocked(latestMeta, shipId)) unlockShip(latestMeta, shipId);
+    else selectShip(latestMeta, shipId);
+    saveMeta(latestMeta);
+    renderMenuStats();
+    renderMetaPanel();
+  }
+
+  function handleSecondaryUnlock(secondaryId: SecondaryWeaponId): void {
+    if (!latestMeta) return;
+    unlockSecondary(latestMeta, secondaryId);
+    saveMeta(latestMeta);
+    renderMenuStats();
+    renderMetaPanel();
   }
 
   function renderUpgradeOptions(): void {

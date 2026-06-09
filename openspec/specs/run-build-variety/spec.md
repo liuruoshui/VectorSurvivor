@@ -4,7 +4,7 @@
 The system SHALL provide Nova Drone as an additional run-only secondary weapon option with ranged autonomous combat behavior distinct from Orbit Blade.
 
 #### Scenario: Offer Nova Drone before acquisition
-- **WHEN** the player reaches a level-up choice and does not own Nova Drone
+- **WHEN** the player reaches a level-up choice, does not own Nova Drone in the current run, and Nova Drone is unlocked in meta progression
 - **THEN** the system can include Nova Drone acquisition as one of the selectable upgrade choices
 
 #### Scenario: Acquire Nova Drone

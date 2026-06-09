@@ -18,6 +18,7 @@ export function createGame(canvas: HTMLCanvasElement, ctx: CanvasRenderingContex
   }
 
   function startRun(): void {
+    state.meta = loadMeta();
     resetRunState(state);
     setMode('playing');
   }

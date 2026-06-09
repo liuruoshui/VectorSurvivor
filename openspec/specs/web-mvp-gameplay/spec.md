@@ -9,7 +9,7 @@ The system SHALL provide a desktop browser-playable web MVP for Vector Survivor 
 
 #### Scenario: Start a run
 - **WHEN** the player starts a run from the main menu
-- **THEN** the system enters gameplay with a 120-second survival timer, the Sigma ship, and the Pulse Cannon equipped
+- **THEN** the system enters gameplay with a 120-second survival timer, the selected unlocked ship, and the Pulse Cannon equipped
 
 #### Scenario: Display localized document metadata
 - **WHEN** the application initializes or the active language changes

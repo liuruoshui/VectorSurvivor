@@ -1,8 +1,10 @@
-import type { GameState, NovaDrone, OrbitBlade, Player, RunPassives, RunStats, Weapon } from './types';
+import { selectedShipDefinition } from './metaProgression';
 import { loadMeta } from './persistence';
+import type { GameState, MetaStats, NovaDrone, OrbitBlade, Player, RunPassives, RunStats, Weapon } from './types';
 
-export function createPlayer(width: number, height: number): Player {
-  return { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 16, hitRadius: 5, aimAngle: 0, hp: 100, maxHp: 100, speed: 300, invuln: 0, damageMultiplier: 1, fireRateMultiplier: 1, pickupRadius: 82 };
+export function createPlayer(width: number, height: number, meta?: MetaStats): Player {
+  const ship = meta ? selectedShipDefinition(meta) : { maxHp: 100, speed: 300 };
+  return { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 16, hitRadius: 5, aimAngle: 0, hp: ship.maxHp, maxHp: ship.maxHp, speed: ship.speed, invuln: 0, damageMultiplier: 1, fireRateMultiplier: 1, pickupRadius: 82 };
 }
 
 export function createWeapon(): Weapon {
@@ -26,6 +28,7 @@ export function createRunStats(): RunStats {
 }
 
 export function createGameState(width: number, height: number): GameState {
+  const meta = loadMeta();
   return {
     mode: 'menu',
     width,
@@ -35,8 +38,8 @@ export function createGameState(width: number, height: number): GameState {
     bossSpawned: false,
     bossWarningTimer: 0,
     warningKey: '',
-    meta: loadMeta(),
-    player: createPlayer(width, height),
+    meta,
+    player: createPlayer(width, height, meta),
     weapon: createWeapon(),
     orbitBlade: createOrbitBlade(),
     novaDrone: createNovaDrone(),
@@ -50,7 +53,8 @@ export function createGameState(width: number, height: number): GameState {
 }
 
 export function resetRunState(state: GameState): void {
-  Object.assign(state.player, createPlayer(state.width, state.height));
+  state.meta = loadMeta();
+  Object.assign(state.player, createPlayer(state.width, state.height, state.meta));
   Object.assign(state.weapon, createWeapon());
   Object.assign(state.orbitBlade, createOrbitBlade());
   Object.assign(state.novaDrone, createNovaDrone());

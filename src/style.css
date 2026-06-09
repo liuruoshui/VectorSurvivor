@@ -15,7 +15,17 @@ button:hover { background: rgba(0, 212, 255, 0.28); box-shadow: 0 0 18px rgba(0,
 .logo { font-size: clamp(38px, 7vw, 82px); font-weight: 900; color: #80eeff; text-shadow: 0 0 26px #00d4ff; letter-spacing: 0.08em; }
 .subtitle, .hint { color: #b8d7e4; }
 .language-picker { display: inline-flex; gap: 8px; align-items: center; justify-content: center; margin: 10px 0; color: #b8d7e4; font-size: 14px; }
-.language-picker select { border: 1px solid rgba(128, 238, 255, 0.55); border-radius: 8px; background: rgba(5, 5, 16, 0.88); color: #f4fbff; padding: 8px 10px; }
+.lang-dropdown { position: relative; display: inline-block; }
+.lang-dropdown-trigger { min-width: 110px; border: 1px solid rgba(128, 238, 255, 0.55); border-radius: 8px; background: rgba(5, 5, 16, 0.88); color: #f4fbff; padding: 8px 28px 8px 12px; cursor: pointer; font-size: 14px; text-align: left; position: relative; transition: border-color 0.15s, box-shadow 0.15s; white-space: nowrap; }
+.lang-dropdown-trigger::after { content: ''; position: absolute; right: 10px; top: 50%; margin-top: -2px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #80eeff; transition: transform 0.2s; }
+.lang-dropdown.open > .lang-dropdown-trigger { border-color: #80eeff; box-shadow: 0 0 12px rgba(0, 212, 255, 0.35); }
+.lang-dropdown.open > .lang-dropdown-trigger::after { transform: rotate(180deg); }
+.lang-dropdown-trigger:hover { border-color: #80eeff; box-shadow: 0 0 8px rgba(0, 212, 255, 0.2); }
+.lang-dropdown-menu { display: none; position: absolute; left: 0; top: calc(100% + 4px); min-width: 100%; border: 1px solid rgba(128, 238, 255, 0.45); border-radius: 8px; background: rgba(5, 5, 16, 0.95); box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); z-index: 20; overflow: hidden; }
+.lang-dropdown.open > .lang-dropdown-menu { display: block; }
+.lang-dropdown-option { display: block; width: 100%; border: none; background: transparent; color: #b8d7e4; padding: 9px 12px; cursor: pointer; font-size: 14px; text-align: left; transition: background 0.12s, color 0.12s; border-radius: 0; }
+.lang-dropdown-option:hover { background: rgba(0, 212, 255, 0.12); color: #f4fbff; }
+.lang-dropdown-option.active { color: #80eeff; background: rgba(0, 212, 255, 0.08); font-weight: 700; }
 .hud { position: fixed; left: 16px; right: 16px; top: 12px; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid rgba(128, 238, 255, 0.35); border-radius: 12px; background: rgba(5, 5, 16, 0.55); text-shadow: 0 0 10px #00d4ff; }
 .boss-warning { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 6; color: #ffd700; text-shadow: 0 0 20px #ffd700; font-size: 28px; font-weight: 900; letter-spacing: 0.12em; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }

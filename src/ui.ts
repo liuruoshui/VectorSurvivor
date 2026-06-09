@@ -1,5 +1,5 @@
 import { RUN_DURATION } from './constants';
-import { LANGUAGES, getLanguage, languageMeta, setLanguage, t, type LanguageCode, type TranslationKey } from './i18n';
+import { LANGUAGES, getLanguage, languageMeta, setLanguage, t, type TranslationKey } from './i18n';
 import { formatTime } from './math';
 import type { GameMode, GameState, MetaStats, Upgrade } from './types';
 
@@ -20,9 +20,9 @@ type UiElements = {
   menuLanguageLabel: HTMLElement;
   pauseLanguageLabel: HTMLElement;
   resultLanguageLabel: HTMLElement;
-  menuLanguage: HTMLSelectElement;
-  pauseLanguage: HTMLSelectElement;
-  resultLanguage: HTMLSelectElement;
+  menuLanguage: HTMLElement;
+  pauseLanguage: HTMLElement;
+  resultLanguage: HTMLElement;
   menu: HTMLElement;
   menuStats: HTMLElement;
   hud: HTMLElement;
@@ -63,9 +63,9 @@ export function createUi(callbacks: UiCallbacks) {
     menuLanguageLabel: getEl('menu-language-label'),
     pauseLanguageLabel: getEl('pause-language-label'),
     resultLanguageLabel: getEl('result-language-label'),
-    menuLanguage: getSelect('menu-language'),
-    pauseLanguage: getSelect('pause-language'),
-    resultLanguage: getSelect('result-language'),
+    menuLanguage: getEl('menu-language'),
+    pauseLanguage: getEl('pause-language'),
+    resultLanguage: getEl('result-language'),
     menu: getEl('menu'),
     menuStats: getEl('menu-stats'),
     hud: getEl('hud'),
@@ -236,24 +236,60 @@ export function createUi(callbacks: UiCallbacks) {
 }
 
 function setupLanguageSelectors(elements: UiElements, onChange: () => void): void {
-  for (const select of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) {
-    select.innerHTML = '';
-    for (const language of LANGUAGES) {
-      const option = document.createElement('option');
-      option.value = language.code;
-      option.textContent = language.label;
-      select.append(option);
-    }
-    select.addEventListener('change', () => {
-      setLanguage(select.value as LanguageCode);
-      onChange();
+  for (const dropdown of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) {
+    const trigger = dropdown.querySelector<HTMLButtonElement>('.lang-dropdown-trigger');
+    const menu = dropdown.querySelector<HTMLElement>('.lang-dropdown-menu');
+    if (!trigger || !menu) throw new Error(`Invalid language dropdown #${dropdown.id}`);
+
+    menu.innerHTML = '';
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const wasOpen = dropdown.classList.contains('open');
+      closeLanguageDropdowns(elements);
+      dropdown.classList.toggle('open', !wasOpen);
+      trigger.setAttribute('aria-expanded', String(!wasOpen));
     });
+
+    for (const language of LANGUAGES) {
+      const option = document.createElement('button');
+      option.className = 'lang-dropdown-option';
+      option.type = 'button';
+      option.dataset.language = language.code;
+      option.textContent = language.label;
+      option.addEventListener('click', () => {
+        setLanguage(language.code);
+        closeLanguageDropdowns(elements);
+        onChange();
+      });
+      menu.append(option);
+    }
   }
+  window.addEventListener('click', () => closeLanguageDropdowns(elements));
   syncLanguageSelectors(elements);
 }
 
 function syncLanguageSelectors(elements: UiElements): void {
-  for (const select of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) select.value = getLanguage();
+  const current = getLanguage();
+  const currentLabel = languageMeta(current).label;
+  for (const dropdown of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) {
+    const trigger = dropdown.querySelector<HTMLButtonElement>('.lang-dropdown-trigger');
+    if (trigger) {
+      trigger.textContent = currentLabel;
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', String(dropdown.classList.contains('open')));
+    }
+    for (const option of dropdown.querySelectorAll<HTMLButtonElement>('.lang-dropdown-option')) {
+      option.classList.toggle('active', option.dataset.language === current);
+      option.setAttribute('aria-selected', String(option.dataset.language === current));
+    }
+  }
+}
+
+function closeLanguageDropdowns(elements: UiElements): void {
+  for (const dropdown of [elements.menuLanguage, elements.pauseLanguage, elements.resultLanguage]) {
+    dropdown.classList.remove('open');
+    dropdown.querySelector<HTMLButtonElement>('.lang-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function upgradeText(upgrade: Upgrade): { title: string; description: string } {
@@ -280,12 +316,6 @@ function weaponText(state: GameState): string {
 function getEl(id: string): HTMLElement {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing element #${id}`);
-  return el;
-}
-
-function getSelect(id: string): HTMLSelectElement {
-  const el = getEl(id);
-  if (!(el instanceof HTMLSelectElement)) throw new Error(`Missing select #${id}`);
   return el;
 }
 

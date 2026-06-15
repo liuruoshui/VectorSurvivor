@@ -20,8 +20,9 @@ export function updateGems(state: GameState, dt: number, callbacks: SimulationCa
 }
 
 function addXp(state: GameState, amount: number, callbacks: SimulationCallbacks): void {
-  state.run.xp += amount;
-  state.run.score += amount;
+  const gained = Math.max(1, Math.round(amount * state.talentEffects.xpMultiplier));
+  state.run.xp += gained;
+  state.run.score += gained;
   while (state.run.xp >= state.run.nextXp) {
     state.run.xp -= state.run.nextXp;
     state.run.level += 1;

@@ -3,6 +3,7 @@ export type UpgradeKind = 'pulse' | 'capacitor' | 'damage' | 'speed' | 'firerate
 export type WarningKey = 'bossInbound' | 'bossFiring' | 'bossOvercharge' | 'vectorSurge';
 export type ShipId = 'sigma' | 'aegis' | 'comet';
 export type SecondaryWeaponId = 'orbit' | 'nova';
+export type PermanentTalentId = 'combat-adaptation' | 'firepower-boost' | 'survival-instinct' | 'resource-optimization' | 'precision-strike' | 'rapid-fire' | 'extra-choice' | 'opening-advantage';
 
 export type Entity = { active: boolean; x: number; y: number; vx: number; vy: number; radius: number };
 export type Bullet = Entity & { owner: 'player' | 'enemy'; damage: number; life: number; grazed: boolean; grazeInside: boolean; evolved: boolean };
@@ -11,7 +12,19 @@ export type Enemy = Entity & { kind: EnemyKind; hp: number; maxHp: number; shoot
 export type Gem = Entity & { xp: number };
 export type Particle = Entity & { life: number; maxLife: number; color: string };
 export type Upgrade = { kind: UpgradeKind; level?: number; owned?: boolean };
-export type MetaStats = { version: number; runs: number; victories: number; bestScore: number; vectorCore: number; selectedShip: ShipId; unlockedShips: ShipId[]; unlockedSecondaries: SecondaryWeaponId[] };
+export type MetaStats = { version: number; runs: number; victories: number; bestScore: number; vectorCore: number; selectedShip: ShipId; unlockedShips: ShipId[]; unlockedSecondaries: SecondaryWeaponId[]; purchasedTalents: PermanentTalentId[] };
+
+export type TalentEffects = {
+  xpMultiplier: number;
+  damageMultiplier: number;
+  maxHpBonus: number;
+  vectorCoreMultiplier: number;
+  critChance: number;
+  critMultiplier: number;
+  fireRateMultiplier: number;
+  upgradeChoiceCount: number;
+  openingUpgrade: boolean;
+};
 
 export type Player = {
   x: number;
@@ -92,6 +105,8 @@ export type GameState = {
   novaDrone: NovaDrone;
   passives: RunPassives;
   run: RunStats;
+  talentEffects: TalentEffects;
+  openingUpgradeOffered: boolean;
   bullets: Bullet[];
   enemies: Enemy[];
   gems: Gem[];

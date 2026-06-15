@@ -39,3 +39,7 @@ Thumbs.db
 *.tmp
 *.temp
 .cache/
+
+# Project build archives
+*.zip
+VectorSurvivor.zip

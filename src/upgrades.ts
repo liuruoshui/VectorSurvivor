@@ -23,8 +23,7 @@ export function buildUpgradeOptions(state: GameState): Upgrade[] {
   if (!passives.grazeReactor) buildChoices.push({ kind: 'grazeReactor' });
   if (!passives.shieldPlating) buildChoices.push({ kind: 'shield' });
 
-  const choices = draftChoices(buildChoices, genericChoices, recovery);
-  return choices.slice(0, 3);
+  return draftChoices(buildChoices, genericChoices, recovery, state.talentEffects.upgradeChoiceCount);
 }
 
 export function applyUpgradeEffect(state: GameState, upgrade: Upgrade): void {
@@ -59,14 +58,14 @@ export function applyUpgradeEffect(state: GameState, upgrade: Upgrade): void {
   if (upgrade.kind === 'evolution') weapon.evolved = true;
 }
 
-function draftChoices(buildChoices: Upgrade[], genericChoices: Upgrade[], recovery: Upgrade | undefined): Upgrade[] {
+function draftChoices(buildChoices: Upgrade[], genericChoices: Upgrade[], recovery: Upgrade | undefined, maxChoices: number): Upgrade[] {
   const choices: Upgrade[] = [];
   if (recovery) choices.push(recovery);
   const shuffledBuild = shuffle(buildChoices);
   const shuffledGeneric = shuffle(genericChoices);
-  const remainingSlots = 3 - choices.length;
+  const remainingSlots = maxChoices - choices.length;
 
   if (remainingSlots > 0 && shuffledBuild.length > 0) choices.push(shuffledBuild.shift()!);
-  choices.push(...shuffle([...shuffledBuild, ...shuffledGeneric]).slice(0, 3 - choices.length));
+  choices.push(...shuffle([...shuffledBuild, ...shuffledGeneric]).slice(0, maxChoices - choices.length));
   return choices;
 }

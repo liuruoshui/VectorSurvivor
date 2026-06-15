@@ -1,9 +1,9 @@
 import { RUN_DURATION } from './constants';
 import { LANGUAGES, getLanguage, languageMeta, setLanguage, t, type TranslationKey } from './i18n';
 import { formatTime } from './math';
-import { SECONDARY_UNLOCKS, SHIPS, SECONDARY_WEAPON_IDS, SHIP_IDS, canAfford, isSecondaryUnlocked, isShipUnlocked, selectShip, unlockSecondary, unlockShip } from './metaProgression';
+import { PERMANENT_TALENTS, PERMANENT_TALENT_IDS, SECONDARY_UNLOCKS, SHIPS, SECONDARY_WEAPON_IDS, SHIP_IDS, canAfford, isSecondaryUnlocked, isShipUnlocked, purchaseTalent, selectShip, talentPurchaseStatus, unlockSecondary, unlockShip } from './metaProgression';
 import { saveMeta } from './persistence';
-import type { GameMode, GameState, MetaStats, SecondaryWeaponId, ShipId, Upgrade } from './types';
+import type { GameMode, GameState, MetaStats, PermanentTalentId, SecondaryWeaponId, ShipId, Upgrade } from './types';
 
 export type UiCallbacks = {
   start: () => void;
@@ -33,6 +33,8 @@ type UiElements = {
   metaShips: HTMLElement;
   metaSecondariesTitle: HTMLElement;
   metaSecondaries: HTMLElement;
+  metaTalentsTitle: HTMLElement;
+  metaTalents: HTMLElement;
   hud: HTMLElement;
   levelUp: HTMLElement;
   levelUpTitle: HTMLElement;
@@ -82,6 +84,8 @@ export function createUi(callbacks: UiCallbacks) {
     metaShips: getEl('meta-ships'),
     metaSecondariesTitle: getEl('meta-secondaries-title'),
     metaSecondaries: getEl('meta-secondaries'),
+    metaTalentsTitle: getEl('meta-talents-title'),
+    metaTalents: getEl('meta-talents'),
     hud: getEl('hud'),
     levelUp: getEl('level-up'),
     levelUpTitle: getEl('level-up-title'),
@@ -182,6 +186,7 @@ export function createUi(callbacks: UiCallbacks) {
     elements.metaTitle.textContent = t('meta.title');
     elements.metaShipsTitle.textContent = t('meta.ships');
     elements.metaSecondariesTitle.textContent = t('meta.secondaries');
+    elements.metaTalentsTitle.textContent = t('talent.title');
 
     syncLanguageSelectors(elements);
     if (latestMeta) {
@@ -208,6 +213,7 @@ export function createUi(callbacks: UiCallbacks) {
     elements.metaCore.textContent = `${t('stat.vectorCore')}: ${latestMeta.vectorCore}`;
     renderShipCards();
     renderSecondaryCards();
+    renderTalentCards();
   }
 
   function renderShipCards(): void {
@@ -251,6 +257,26 @@ export function createUi(callbacks: UiCallbacks) {
     }
   }
 
+  function renderTalentCards(): void {
+    if (!latestMeta) return;
+    elements.metaTalents.innerHTML = '';
+    for (const talentId of PERMANENT_TALENT_IDS) {
+      const talent = PERMANENT_TALENTS[talentId];
+      const status = talentPurchaseStatus(latestMeta, talentId);
+      const card = document.createElement('div');
+      card.className = `meta-card talent-card ${status}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.disabled = status !== 'available';
+      button.textContent = talentButtonText(status, talent.cost);
+      button.addEventListener('click', () => handleTalentPurchase(talentId));
+      const prerequisiteText = talent.prerequisites.length > 0 ? `<div class="meta-status">${t('talent.requires')}: ${talent.prerequisites.map((id) => t(PERMANENT_TALENTS[id].nameKey as TranslationKey)).join(', ')}</div>` : '';
+      card.innerHTML = `<h4>${t(talent.nameKey as TranslationKey)}</h4><p>${t(talent.descriptionKey as TranslationKey)}</p><div class="meta-status">${t('meta.cost')}: ${talent.cost}</div>${prerequisiteText}<div class="meta-status">${talentStatusText(status)}</div>`;
+      card.append(button);
+      elements.metaTalents.append(card);
+    }
+  }
+
   function handleShipAction(shipId: ShipId): void {
     if (!latestMeta) return;
     if (!isShipUnlocked(latestMeta, shipId)) unlockShip(latestMeta, shipId);
@@ -263,6 +289,17 @@ export function createUi(callbacks: UiCallbacks) {
   function handleSecondaryUnlock(secondaryId: SecondaryWeaponId): void {
     if (!latestMeta) return;
     unlockSecondary(latestMeta, secondaryId);
+    saveMeta(latestMeta);
+    renderMenuStats();
+    renderMetaPanel();
+  }
+
+  function handleTalentPurchase(talentId: PermanentTalentId): void {
+    if (!latestMeta) return;
+    if (!purchaseTalent(latestMeta, talentId)) {
+      renderMetaPanel();
+      return;
+    }
     saveMeta(latestMeta);
     renderMenuStats();
     renderMetaPanel();
@@ -376,6 +413,20 @@ function closeLanguageDropdowns(elements: UiElements): void {
     dropdown.classList.remove('open');
     dropdown.querySelector<HTMLButtonElement>('.lang-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
   }
+}
+
+function talentButtonText(status: ReturnType<typeof talentPurchaseStatus>, cost: number): string {
+  if (status === 'purchased') return t('talent.purchased');
+  if (status === 'available') return `${t('talent.purchase')} ${cost}`;
+  if (status === 'notEnoughCore') return t('meta.notEnough');
+  return t('talent.prerequisiteMissing');
+}
+
+function talentStatusText(status: ReturnType<typeof talentPurchaseStatus>): string {
+  if (status === 'purchased') return t('talent.purchased');
+  if (status === 'available') return t('talent.available');
+  if (status === 'notEnoughCore') return t('meta.notEnough');
+  return t('talent.prerequisiteMissing');
 }
 
 function upgradeText(upgrade: Upgrade): { title: string; description: string } {

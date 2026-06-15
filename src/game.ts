@@ -20,6 +20,11 @@ export function createGame(canvas: HTMLCanvasElement, ctx: CanvasRenderingContex
   function startRun(): void {
     state.meta = loadMeta();
     resetRunState(state);
+    if (state.talentEffects.openingUpgrade && !state.openingUpgradeOffered) {
+      state.openingUpgradeOffered = true;
+      presentLevelUp();
+      return;
+    }
     setMode('playing');
   }
 
@@ -42,7 +47,8 @@ export function createGame(canvas: HTMLCanvasElement, ctx: CanvasRenderingContex
   }
 
   function endRun(outcome: 'victory' | 'defeat'): void {
-    state.run.vectorCoreEarned = Math.floor(state.run.score / 120 + state.run.kills * 2 + (outcome === 'victory' ? 120 : 0) + (state.run.bossDefeated ? 80 : 0));
+    const baseVectorCore = state.run.score / 120 + state.run.kills * 2 + (outcome === 'victory' ? 120 : 0) + (state.run.bossDefeated ? 80 : 0);
+    state.run.vectorCoreEarned = Math.floor(baseVectorCore * state.talentEffects.vectorCoreMultiplier);
     state.meta.runs += 1;
     if (outcome === 'victory') state.meta.victories += 1;
     state.meta.bestScore = Math.max(state.meta.bestScore, state.run.score);

@@ -1,10 +1,12 @@
-import { selectedShipDefinition } from './metaProgression';
+import { createDefaultTalentEffects, deriveTalentEffects, selectedShipDefinition } from './metaProgression';
 import { loadMeta } from './persistence';
 import type { GameState, MetaStats, NovaDrone, OrbitBlade, Player, RunPassives, RunStats, Weapon } from './types';
 
 export function createPlayer(width: number, height: number, meta?: MetaStats): Player {
   const ship = meta ? selectedShipDefinition(meta) : { maxHp: 100, speed: 300 };
-  return { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 16, hitRadius: 5, aimAngle: 0, hp: ship.maxHp, maxHp: ship.maxHp, speed: ship.speed, invuln: 0, damageMultiplier: 1, fireRateMultiplier: 1, pickupRadius: 82 };
+  const talentEffects = meta ? deriveTalentEffects(meta) : createDefaultTalentEffects();
+  const maxHp = ship.maxHp + talentEffects.maxHpBonus;
+  return { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 16, hitRadius: 5, aimAngle: 0, hp: maxHp, maxHp, speed: ship.speed, invuln: 0, damageMultiplier: talentEffects.damageMultiplier, fireRateMultiplier: talentEffects.fireRateMultiplier, pickupRadius: 82 };
 }
 
 export function createWeapon(): Weapon {
@@ -29,6 +31,7 @@ export function createRunStats(): RunStats {
 
 export function createGameState(width: number, height: number): GameState {
   const meta = loadMeta();
+  const talentEffects = deriveTalentEffects(meta);
   return {
     mode: 'menu',
     width,
@@ -45,6 +48,8 @@ export function createGameState(width: number, height: number): GameState {
     novaDrone: createNovaDrone(),
     passives: createRunPassives(),
     run: createRunStats(),
+    talentEffects,
+    openingUpgradeOffered: false,
     bullets: [],
     enemies: [],
     gems: [],
@@ -54,6 +59,8 @@ export function createGameState(width: number, height: number): GameState {
 
 export function resetRunState(state: GameState): void {
   state.meta = loadMeta();
+  state.talentEffects = deriveTalentEffects(state.meta);
+  state.openingUpgradeOffered = false;
   Object.assign(state.player, createPlayer(state.width, state.height, state.meta));
   Object.assign(state.weapon, createWeapon());
   Object.assign(state.orbitBlade, createOrbitBlade());

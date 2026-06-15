@@ -13,7 +13,7 @@ export const GRAZE_RADIUS = 42;
 export function hitEnemies(state: GameState, bullet: Bullet): void {
   for (const enemy of state.enemies) {
     if (!enemy.active || !circleHit(bullet.x, bullet.y, bullet.radius, enemy.x, enemy.y, enemy.radius)) continue;
-    enemy.hp -= bullet.damage;
+    enemy.hp -= playerDamage(state, bullet.damage);
     burst(state, bullet.x, bullet.y, '#ffffff', 3);
     if (bullet.evolved) explode(state, bullet.x, bullet.y, bullet.damage * (state.weapon.capacitor ? 0.7 : 0.5));
     bullet.active = false;
@@ -72,7 +72,7 @@ function grantGrazeComboReward(state: GameState, level: number): void {
 }
 
 export function damageEnemy(state: GameState, enemy: Enemy, damage: number, score: number, x: number, y: number, color: string): void {
-  enemy.hp -= damage;
+  enemy.hp -= playerDamage(state, damage);
   state.run.score += score;
   burst(state, x, y, color, 2);
   if (enemy.hp <= 0) defeatEnemy(state, enemy);
@@ -87,6 +87,11 @@ export function defeatEnemy(state: GameState, enemy: Enemy): void {
   burst(state, enemy.x, enemy.y, enemy.boss ? '#ffd700' : '#ff4444', enemy.boss ? 34 : 12);
 }
 
+function playerDamage(state: GameState, damage: number): number {
+  const critical = state.talentEffects.critChance > 0 && Math.random() < state.talentEffects.critChance;
+  return critical ? damage * state.talentEffects.critMultiplier : damage;
+}
+
 function dropGem(state: GameState, x: number, y: number, xp: number): void {
   const gem = getInactive(state.gems, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 7, xp: 0 }));
   Object.assign(gem, { active: true, x, y, vx: 0, vy: 0, radius: 7, xp });
@@ -96,7 +101,7 @@ function explode(state: GameState, x: number, y: number, damage: number): void {
   burst(state, x, y, '#ffd700', 12);
   for (const enemy of state.enemies) {
     if (enemy.active && circleHit(x, y, 68, enemy.x, enemy.y, enemy.radius)) {
-      enemy.hp -= damage;
+      enemy.hp -= playerDamage(state, damage);
       if (enemy.hp <= 0) defeatEnemy(state, enemy);
     }
   }

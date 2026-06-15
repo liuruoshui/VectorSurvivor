@@ -28,7 +28,7 @@ button:hover { background: rgba(0, 212, 255, 0.28); box-shadow: 0 0 18px rgba(0,
 .lang-dropdown-option.active { color: #80eeff; background: rgba(0, 212, 255, 0.08); font-weight: 700; }
 .hud { position: fixed; left: 16px; right: 16px; top: 12px; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid rgba(128, 238, 255, 0.35); border-radius: 12px; background: rgba(5, 5, 16, 0.55); text-shadow: 0 0 10px #00d4ff; }
 .boss-warning { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 6; color: #ffd700; text-shadow: 0 0 20px #ffd700; font-size: 28px; font-weight: 900; letter-spacing: 0.12em; }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 18px; }
 .card { min-height: 150px; border: 1px solid rgba(255, 215, 0, 0.65); border-radius: 14px; padding: 16px; background: rgba(255, 215, 0, 0.08); text-align: left; }
 .card h2 { margin: 0 0 10px; color: #ffd700; }
 .card p { color: #d7eaf2; }
@@ -52,6 +52,7 @@ button:hover { background: rgba(0, 212, 255, 0.28); box-shadow: 0 0 18px rgba(0,
 }
 
 .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.talent-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .meta-card { padding: 12px; border: 1px solid rgba(128, 238, 255, 0.25); border-radius: 12px; background: rgba(5, 5, 16, 0.5); }
 .meta-card.selected { border-color: #ffd700; box-shadow: 0 0 16px rgba(255, 215, 0, 0.22); }
 .meta-card h4 { margin: 0 0 6px; color: #ffd700; }
